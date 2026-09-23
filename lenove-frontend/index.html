@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><defs><linearGradient id='gem' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' stop-color='%2319c37d'/><stop offset='50%25' stop-color='%2300d2ff'/><stop offset='100%25' stop-color='%23f7b731'/></linearGradient></defs><path fill='url(%23gem)' d='M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2Z'/></svg>">
+    <title>LENOVE PC CENTER</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- WELCOME POPUP -->
+    <div id="welcome-modal" class="modal-backdrop">
+        <div class="modal-content text-center">
+            <div class="modal-icon">💻</div>
+            <h3 style="color:#00d2ff;">Welcome to LENOVE PC CENTER</h3>
+            <p class="modal-desc">Join our official community for daily gift codes, recharge bonuses, and 24/7 technical support!</p>
+            <a href="https://t.me/" target="_blank" class="action-pill-cyan" style="display:block; text-decoration:none; margin-bottom:12px;">Join Official Telegram</a>
+            <button class="action-pill-cyan" style="width:100%;" onclick="closeWelcomeModal()">OK</button>
+        </div>
+    </div>
+
+    <!-- BUY CONFIRMATION POPUP -->
+    <div id="product-modal" class="modal-backdrop">
+        <div class="modal-content">
+            <h3 id="modal-title">VIP 1</h3>
+            <p class="modal-desc">After purchasing the product, your earnings will be credited to your account every 24 hours.</p>
+            <div class="modal-specs">
+                <div><span>Price:</span> <strong id="modal-price">ETB 600</strong></div>
+                <div><span>Daily Income:</span> <strong id="modal-daily">ETB 90</strong></div>
+                <div><span>Total Income (100 Days):</span> <strong id="modal-total">ETB 9000</strong></div>
+                <div><span>Validity Period:</span> <strong id="modal-validity">100 Days</strong></div>
+            </div>
+            <p class="modal-notice">Each person can only purchase one item per day.</p>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeVipModal()">Cancel</button>
+                <button class="btn-confirm" onclick="confirmPurchase()">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. REGISTRATION PAGE -->
+    <section id="page-register" class="page active">
+        <div class="auth-container">
+            <div class="top-brand-header">
+                <div class="brand-title">LENOVE PC CENTER</div>
+                <div class="brand-subtitle">INVEST • EARN • GROW</div>
+            </div>
+            <form class="auth-form" onsubmit="handleRegister(event)">
+                <div class="input-group phone-group">
+                    <span class="prefix">+251</span>
+                    <input type="tel" id="reg-phone" placeholder="Please enter your mobile number" required>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="reg-pass" placeholder="Login password" required>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="reg-repass" placeholder="Repeat password" required>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="reg-inv" value="LENOVE88" placeholder="Invitation code">
+                </div>
+                <button type="submit" class="auth-btn">Register now (Get 250 ETB Bonus)</button>
+            </form>
+            <div class="footer-links">
+                <span>Already registered?</span>
+                <a href="javascript:void(0)" onclick="goToLoginPage()">Log in</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. LOGIN PAGE -->
+    <section id="page-login" class="page">
+        <div class="auth-container">
+            <div class="top-brand-header">
+                <div class="brand-title">LENOVE PC CENTER</div>
+                <div class="brand-subtitle">INVEST • EARN • GROW</div>
+            </div>
+            <form class="auth-form" onsubmit="handleLogin(event)">
+                <div class="input-group phone-group">
+                    <span class="prefix">+251</span>
+                    <input type="tel" id="login-phone" placeholder="Please enter your mobile number" required>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="login-pass" placeholder="Login password" required>
+                </div>
+                <button type="submit" class="auth-btn">Log in</button>
+            </form>
+            <div class="footer-links">
+                <span>Don't have an account?</span>
+                <a href="javascript:void(0)" onclick="goToRegisterPage()">Register now</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. PRODUCT PAGE -->
+    <section id="page-product" class="page">
+        <div class="content-scroll">
+            <div class="top-brand-header" style="padding-top:10px;">
+                <div class="brand-title">LENOVE PC CENTER</div>
+            </div>
+            <div class="page-banner">
+                <img src="https://images.unsplash.com/photo-1587831990711-23ca6441447b?w=700&auto=format&fit=crop&q=80" alt="Lenove PC Center">
+            </div>
+            <div class="notice-marquee-bar">
+                <span>Smart Investment Today, Better Tomorrow!</span>
+                <span class="bell-icon">🔔</span>
+            </div>
+            <div class="service-three-btns">
+                <div class="service-card-btn" onclick="navigateTo('page-payment')">
+                    <div class="btn-icon">💲</div>
+                    <span>Payment</span>
+                </div>
+                <div class="service-card-btn" onclick="navigateTo('page-withdrawal')">
+                    <div class="btn-icon">🏦</div>
+                    <span>Withdrawal</span>
+                </div>
+                <div class="service-card-btn" onclick="navigateTo('page-customer-service')">
+                    <div class="btn-icon">📄</div>
+                    <span>Customer service</span>
+                </div>
+            </div>
+            <div class="product-grid" id="product-list"></div>
+        </div>
+        <nav class="bottom-nav-bar">
+            <button class="nav-item active" onclick="navigateTo('page-product')"><div class="icon">🏠</div><span>Product</span></button>
+            <button class="nav-item" onclick="navigateTo('page-my-product')"><div class="icon">🪟</div><span>My product</span></button>
+            <button class="nav-item" onclick="navigateTo('page-team')"><div class="icon">⭐</div><span>My team</span></button>
+            <button class="nav-item" onclick="navigateTo('page-mine')"><div class="icon">👤</div><span>Mine</span></button>
+        </nav>
+    </section>
+
+    <!-- 4. MY PRODUCT PAGE -->
+    <section id="page-my-product" class="page">
+        <div class="content-scroll">
+            <div class="page-banner">
+                <img src="https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=700&auto=format&fit=crop&q=80" alt="Hardware">
+            </div>
+
+            <div class="two-metrics-grid">
+                <div class="metric-box">
+                    <span>My Products</span>
+                    <h3 id="myDeviceCount">0</h3>
+                </div>
+                <div class="metric-box">
+                    <span>Daily Income</span>
+                    <h3 id="myIncomeDisplay">ETB 0</h3>
+                </div>
+            </div>
+
+            <div id="myProductsList">
+                <div class="empty-device-msg">You don't have Lenove products yet</div>
+            </div>
+        </div>
+
+        <nav class="bottom-nav-bar">
+            <button class="nav-item" onclick="navigateTo('page-product')"><div class="icon">🏠</div><span>Product</span></button>
+            <button class="nav-item active" onclick="navigateTo('page-my-product')"><div class="icon">🪟</div><span>My product</span></button>
+            <button class="nav-item" onclick="navigateTo('page-team')"><div class="icon">⭐</div><span>My team</span></button>
+            <button class="nav-item" onclick="navigateTo('page-mine')"><div class="icon">👤</div><span>Mine</span></button>
+        </nav>
+    </section>
+
+    <!-- 5. MY TEAM PAGE -->
+    <section id="page-team" class="page">
+        <div class="content-scroll">
+            <div class="page-banner">
+                <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=700&auto=format&fit=crop&q=80" alt="Team">
+            </div>
+            <div class="team-invite-card">
+                <div class="invite-row">
+                    <div class="invite-info">
+                        <strong id="userReferralCode">LENOVE88</strong>
+                        <span>Invitation code</span>
+                    </div>
+                    <button class="gold-copy-btn" onclick="copyText(document.getElementById('userReferralCode').innerText)">Copy</button>
+                </div>
+                <div class="invite-row">
+                    <div class="invite-info">
+                        <span style="font-size:12px;" id="userReferralLink">https://lenovepccentr.com/reg.html?code=LENOVE88</span>
+                        <span>Invitation link</span>
+                    </div>
+                    <button class="gold-copy-btn" onclick="copyText(document.getElementById('userReferralLink').innerText)">Copy</button>
+                </div>
+            </div>
+            <button class="my-team-pill-btn" onclick="navigateTo('page-team-members')">My team &gt;</button>
+            <table class="custom-team-table">
+                <thead>
+                    <tr>
+                        <th>Commission rate</th>
+                        <th>Valid users</th>
+                        <th>Income</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Level 1 Team 22%</td><td id="teamLevel1Count">0</td><td id="teamLevel1Income">ETB 0</td></tr>
+                    <tr><td>Level 2 Team 2%</td><td id="teamLevel2Count">0</td><td id="teamLevel2Income">ETB 0</td></tr>
+                    <tr><td>Level 3 Team 1%</td><td id="teamLevel3Count">0</td><td id="teamLevel3Income">ETB 0</td></tr>
+                </tbody>
+            </table>
+            <div class="dark-summary-card">
+                <div class="summary-col"><h3 id="teamTotalUsers">0</h3><span>Valid users</span></div>
+                <div class="summary-col"><h3 id="teamTotalIncome">ETB 0</h3><span>Invited income</span></div>
+            </div>
+            <div class="team-policy-text">
+                <p>When a friend you invite signs up and invests, you immediately receive a cash reward of 22% of their investment amount.</p>
+                <p>When members of your Level 2 team invest, you receive a 2% cash bonus.</p>
+                <p>When members of your Level 3 team invest, you receive a 1% cash bonus.</p>
+                <p>Once a team member invests, the cash bonus is instantly credited to your account and you can withdraw it immediately.</p>
+            </div>
+        </div>
+        <nav class="bottom-nav-bar">
+            <button class="nav-item" onclick="navigateTo('page-product')"><div class="icon">🏠</div><span>Product</span></button>
+            <button class="nav-item" onclick="navigateTo('page-my-product')"><div class="icon">🪟</div><span>My product</span></button>
+            <button class="nav-item active" onclick="navigateTo('page-team')"><div class="icon">⭐</div><span>My team</span></button>
+            <button class="nav-item" onclick="navigateTo('page-mine')"><div class="icon">👤</div><span>Mine</span></button>
+        </nav>
+    </section>
+
+    <!-- 6. TEAM MEMBERS LIST PAGE -->
+    <section id="page-team-members" class="page">
+        <div class="header-bar">
+            <span class="back-btn" onclick="navigateTo('page-team')">‹</span>
+            <h2>Team Member List</h2>
+        </div>
+        <div class="content-scroll">
+            <div id="teamMembersList">
+                <div class="empty-device-msg">No team members yet</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. MINE PAGE -->
+    <section id="page-mine" class="page">
+        <div class="content-scroll">
+            <div class="top-brand-header" style="padding-top:10px;">
+                <div class="brand-title">LENOVE PC CENTER</div>
+            </div>
+            <div class="user-profile-banner">
+                <div class="box"><h3 id="mine-balance-display">ETB 250</h3><span>Account balance</span></div>
+                <div class="box" style="text-align: right;"><h3 id="display-user-phone">+251 975781298</h3><span>Phone number</span></div>
+            </div>
+            <div class="mine-two-actions">
+                <button class="action-pill-cyan" onclick="navigateTo('page-payment')">Payment</button>
+                <button class="action-pill-cyan" onclick="navigateTo('page-withdrawal')">Withdrawal</button>
+            </div>
+            <div class="mine-vertical-menu">
+                
+                <div class="mine-nav-row" onclick="navigateTo('page-account-detail')">
+                    <div class="left"><span class="row-icon">💳</span><span>Account details</span></div>
+                    <span class="arrow">&gt;</span>
+                </div>
+                <div class="mine-nav-row" onclick="navigateTo('page-payment-record')">
+                    <div class="left"><span class="row-icon">📝</span><span>Payment records</span></div>
+                    <span class="arrow">&gt;</span>
+                </div>
+                <div class="mine-nav-row" onclick="navigateTo('page-withdraw-record')">
+                    <div class="left"><span class="row-icon">📋</span><span>Withdrawal records</span></div>
+                    <span class="arrow">&gt;</span>
+                </div>
+                <div class="mine-nav-row" onclick="navigateTo('page-add-bank')">
+                    <div class="left"><span class="row-icon">🏦</span><span>Withdrawal Account</span></div>
+                    <span class="arrow">&gt;</span>
+                </div>
+                <div class="mine-nav-row" onclick="navigateTo('page-team')">
+                    <div class="left"><span class="row-icon">⭐</span><span>My team</span></div>
+                    <span class="arrow">&gt;</span>
+                </div>
+            </div>
+            <div class="mine-vertical-menu">
+                <div class="mine-nav-row" onclick="navigateTo('page-about-us')">
+                    <div class="left"><span class="row-icon">ℹ️</span><span>About Us</span></div>
+                    <span class="arrow">&gt;</span>
+                </div>
+                <div class="mine-nav-row" onclick="navigateTo('page-platform-rules')">
+                    <div class="left"><span class="row-icon">▶️</span><span>Platform rules</span></div>
+                    <span class="arrow">&gt;</span>
+                </div>
+                <div class="mine-nav-row" onclick="navigateTo('page-customer-service')">
+                    <div class="left"><span class="row-icon">🎧</span><span>Customer service</span></div>
+                    <span class="arrow">&gt;</span>
+                </div>
+                <div class="mine-nav-row" onclick="handleLogout()">
+                    <div class="left"><span class="row-icon">🚪</span><span>Secure exit</span></div>
+                    <span class="arrow">&gt;</span>
+                </div>
+            </div>
+        </div>
+        <nav class="bottom-nav-bar">
+            <button class="nav-item" onclick="navigateTo('page-product')"><div class="icon">🏠</div><span>Product</span></button>
+            <button class="nav-item" onclick="navigateTo('page-my-product')"><div class="icon">🪟</div><span>My product</span></button>
+            <button class="nav-item" onclick="navigateTo('page-team')"><div class="icon">⭐</div><span>My team</span></button>
+            <button class="nav-item active" onclick="navigateTo('page-mine')"><div class="icon">👤</div><span>Mine</span></button>
+        </nav>
+    </section>
+
+    <!-- 8. PAYMENT PAGE -->
+    <section id="page-payment" class="page">
+        <div class="header-bar">
+            <span class="back-btn" onclick="navigateTo('page-mine')">‹</span>
+            <h2>Recharge</h2>
+        </div>
+        <div class="content-scroll">
+            <div class="field-label">Payment Amount <span style="font-size:11px; color:#ff9800;">(Minimum Deposit: ETB 600)</span></div>
+            <div class="amount-grid">
+                <div class="amt-box" onclick="selectPayAmount(600)">600</div>
+                <div class="amt-box" onclick="selectPayAmount(1200)">1200</div>
+                <div class="amt-box" onclick="selectPayAmount(2000)">2000</div>
+                <div class="amt-box" onclick="selectPayAmount(6000)">6000</div>
+                <div class="amt-box" onclick="selectPayAmount(9000)">9000</div>
+                <div class="amt-box" onclick="selectPayAmount(12000)">12000</div>
+                <div class="amt-box" onclick="selectPayAmount(18000)">18000</div>
+                <div class="amt-box" onclick="selectPayAmount(30000)">30000</div>
+            </div>
+            <div class="input-group numeric-group" style="margin: 14px 0;">
+                <span class="prefix">ETB</span>
+                <input type="number" id="pay-input" placeholder="Please enter payment amount">
+            </div>
+            <button class="action-pill-cyan" style="width:100%; height:46px; font-size:15px;" onclick="submitPayment()">Pay now</button>
+            <div class="team-policy-text" style="margin-top:20px;">
+                <h4 style="color:#eee; margin-bottom:8px;">Recharge Instructions</h4>
+                <p>1. Minimum deposit amount is 600 Ethiopian birr.</p>
+                <p>2. Please carefully verify your account information before transferring funds.</p>
+                <p>3. After a successful transfer, enter the FT number and upload receipt.</p>
+                <p>4. Admin will approve your recharge within 24 hours.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 9. CASHIER PAGE -->
+    <section id="page-cashier" class="page">
+        <div class="header-bar">
+            <span class="back-btn" onclick="navigateTo('page-payment')">‹</span>
+            <h2>Pay Now Cashier</h2>
+        </div>
+        <div class="content-scroll">
+            <div class="cashier-top-card">
+                <span class="cashier-label">Payment Amount</span>
+                <h1 id="cashier-display-amount" class="cashier-amt">ETB 600.00</h1>
+                <p class="expire-warning">Use this account for this transaction only</p>
+                <div class="timer-box">Account expires in: <strong id="cashier-timer" style="color:#ff4757;">30:00</strong></div>
+            </div>
+            <div id="cashier-step-transfer">
+                <div class="bank-details-card">
+                    <div class="detail-row"><span>Bank Name</span><strong>Commercial Bank of Ethiopia (CBE)</strong></div>
+                    <div class="detail-row"><span>Account Number</span><div style="display:flex;align-items:center;gap:8px;"><strong id="cbe-acc-num">1000489281726</strong><button class="gold-copy-btn" style="padding:3px 10px;font-size:11px;" onclick="copyText(document.getElementById('cbe-acc-num').innerText)">Copy</button></div></div>
+                    <div class="detail-row"><span>Account Name</span><strong>LENOVE PC CENTER OFFICIAL</strong></div>
+                    <div class="detail-row"><span>Amount</span><strong id="cashier-exact-amount" style="color:#00d2ff;">ETB 600.00</strong></div>
+                    <div class="detail-row"><span>Payment ID</span><strong id="cashier-payment-id" style="color:#f7b731;">LN89237410</strong></div>
+                </div>
+                <div class="team-policy-text" style="margin-top:14px;">
+                    <h4 style="color:#fff;margin-bottom:6px;">Payment Guide</h4>
+                    <p>1. Please complete payment within 30 minutes.</p>
+                    <p>2. Make sure the amount matches exactly.</p>
+                    <p>3. Keep your bank transaction ID (FT number).</p>
+                    <p>4. Click below and upload your receipt.</p>
+                </div>
+                <button class="action-pill-cyan" style="width:100%;height:46px;margin-top:16px;font-size:14px;" onclick="showProofOfPayment()">I have made this bank transfer</button>
+            </div>
+            <div id="cashier-step-proof" style="display:none;">
+                <div class="proof-card">
+                    <h3 style="color:#00d2ff;margin-bottom:6px;">Proof of Payment</h3>
+                    <p style="font-size:12px;color:#aaa;margin-bottom:14px;">Please enter transaction ID and upload payment receipt</p>
+                    <div style="margin-bottom:12px;">
+                        <label class="field-label">Transaction ID (FT Number)</label>
+                        <div class="input-group"><input type="text" id="proof-ft-id" placeholder="e.g. FT2624589341" required></div>
+                    </div>
+                    <div style="margin-bottom:14px;">
+                        <label class="field-label">Payment Receipt Screenshot</label>
+                        <div class="upload-dropzone" onclick="document.getElementById('receipt-file').click()">
+                            <input type="file" id="receipt-file" accept="image/*" style="display:none;" onchange="handleReceiptPreview(event)">
+                            <div id="dropzone-placeholder">
+                                <span style="font-size:30px;">📷</span>
+                                <p style="font-size:12px;color:#888;margin-top:6px;">Click to select receipt screenshot</p>
+                                <small style="color:#ff9800;font-size:11px;">Only image receipt forms are accepted</small>
+                            </div>
+                            <img id="receipt-preview-img" style="display:none;max-width:100%;max-height:180px;border-radius:4px;object-fit:contain;">
+                        </div>
+                    </div>
+                    <button class="action-pill-cyan" style="width:100%;height:46px;font-size:14px;" onclick="submitPaymentProof()">Submit proof of payment</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 10. WITHDRAWAL PAGE -->
+    <section id="page-withdrawal" class="page">
+        <div class="header-bar">
+            <span class="back-btn" onclick="navigateTo('page-mine')">‹</span>
+            <h2>Withdrawal</h2>
+        </div>
+        <div class="content-scroll">
+            <div class="dark-summary-card" style="margin-bottom:14px;">
+                <div class="summary-col" style="text-align:left;">
+                    <span style="font-size:12px;">Account balance</span>
+                    <h2 style="color:#00d2ff; margin-top:4px;" id="wd-balance-display">ETB 250.00</h2>
+                </div>
+            </div>
+
+            <div class="field-label">Withdrawal Account</div>
+            <div class="input-group cursor-pointer" onclick="navigateTo('page-add-bank')" style="margin-bottom:14px; justify-content:space-between;">
+                <span id="selected-bank-text" style="color:#222; font-weight:bold;">Click to bind / select bank account</span>
+                <span style="color:#00d2ff; font-weight:bold;">&gt;</span>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span class="field-label">Withdrawal Amount</span>
+                <span style="color:#ff9800; font-size:12px; font-weight:bold;">Withdraw Fee: 16%</span>
+            </div>
+            
+            <div class="input-group numeric-group" style="margin-bottom:10px;">
+                <span class="prefix">ETB</span>
+                <input type="number" id="wd-input" placeholder="Please enter withdrawal amount" oninput="calculateWithdrawalNet()">
+            </div>
+
+            <div style="display:flex; justify-content:space-between; font-size:12px; color:#888; margin-bottom:4px;">
+                <span>Fee (16%): <strong id="wd-fee-text" style="color:#ff4757;">ETB 0.00</strong></span>
+                <span>Amount received: <strong id="wd-received-text" style="color:#2ed573;">ETB 0.00</strong></span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:11px; color:#666; margin-bottom:16px;">
+                <span>Min Withdraw: ETB 250</span>
+                <span>⏰ 10:00 AM - 6:00 PM</span>
+            </div>
+
+            <button class="action-pill-cyan" style="width:100%; height:46px; font-size:15px;" onclick="submitWithdrawal()">Withdraw money now</button>
+
+            <div class="team-policy-text" style="margin-top:20px;">
+                <h4 style="color:#eee; margin-bottom:8px;">Withdrawal Instructions</h4>
+                <p>1. Minimum withdrawal amount is 250 Ethiopian birr.</p>
+                <p>2. <strong>Withdraw Time:</strong> 10:00 AM – 6:00 PM Everyday.</p>
+                <p>3. 16% of the withdrawal fee will be used as platform tax and handling fee.</p>
+                <p>4. Withdrawal usually arrives within 2 hours, up to 24 hours in special cases.</p>
+                <p>5. Please ensure your withdrawal bank account details are fully accurate.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 11. ADD BANK PAGE -->
+    <section id="page-add-bank" class="page">
+        <div class="header-bar">
+            <span class="back-btn" onclick="navigateTo('page-withdrawal')">‹</span>
+            <h2>Add Withdrawal Account</h2>
+        </div>
+        <div class="content-scroll">
+            <form onsubmit="handleSaveBank(event)" style="display:flex;flex-direction:column;gap:14px;">
+                <div>
+                    <label class="field-label">Bank Name</label>
+                    <div class="input-group">
+                        <select id="bank-select" style="width:100%;border:none;background:transparent;outline:none;font-size:14px;">
+                            <option value="Commercial Bank of Ethiopia (CBE)">Commercial Bank of Ethiopia (CBE)</option>
+                            <option value="Telebirr">Telebirr</option>
+                            <option value="Bank of Abyssinia (BOA)">Bank of Abyssinia (BOA)</option>
+                            <option value="Awash Bank">Awash Bank</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="field-label">Account Holder Name</label>
+                    <div class="input-group"><input type="text" id="bank-name-input" placeholder="Please enter exact legal name" required></div>
+                </div>
+                <div>
+                    <label class="field-label">Bank Account Number</label>
+                    <div class="input-group"><input type="number" id="bank-acc-input" placeholder="Please enter account number" required></div>
+                </div>
+                <button type="submit" class="action-pill-cyan" style="width:100%;height:46px;margin-top:10px;">Save and Bind Account</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- 13. ACCOUNT DETAILS -->
+    <section id="page-account-detail" class="page">
+        <div class="header-bar">
+            <span class="back-btn" onclick="navigateTo('page-mine')">‹</span>
+            <h2>Account Details</h2>
+        </div>
+        <div class="tab-header">
+            <button class="tab-btn active" onclick="switchDetailTab('acc-tab-payment', this)">Payment</button>
+            <button class="tab-btn" onclick="switchDetailTab('acc-tab-withdraw', this)">Withdrawal</button>
+            <button class="tab-btn" onclick="switchDetailTab('acc-tab-summary', this)">Account</button>
+        </div>
+        <div class="content-scroll">
+            <div id="acc-tab-payment" class="history-content active"><div class="empty-device-msg">No payment transactions</div></div>
+            <div id="acc-tab-withdraw" class="history-content"><div class="empty-device-msg">No withdrawal transactions</div></div>
+            <div id="acc-tab-summary" class="history-content">
+                <div class="dark-summary-card" style="justify-content:space-between;align-items:center;padding:16px;">
+                    <span>Active Balance</span>
+                    <strong style="color:#00d2ff;font-size:18px;" id="acc-balance-display">ETB 250.00</strong>
+                </div>
+                <div class="dark-summary-card" style="justify-content:space-between;align-items:center;margin-top:10px;padding:16px;">
+                    <span>Status</span>
+                    <strong style="color:#2ed573;" id="acc-status-display">✅ Active</strong>
+                </div>
+                <div class="dark-summary-card" style="justify-content:space-between;align-items:center;margin-top:10px;padding:16px;">
+                    <span>Products Owned</span>
+                    <strong style="color:#f7b731;font-size:18px;" id="acc-products-display">0</strong>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 14. PAYMENT RECORDS -->
+    <section id="page-payment-record" class="page">
+        <div class="header-bar">
+            <span class="back-btn" onclick="navigateTo('page-mine')">‹</span>
+            <h2>Payment Records</h2>
+        </div>
+        <div class="content-scroll"><div id="paymentRecordsList"><div class="empty-device-msg">No payment records</div></div></div>
+    </section>
+
+    <!-- 15. WITHDRAWAL RECORDS -->
+    <section id="page-withdraw-record" class="page">
+        <div class="header-bar">
+            <span class="back-btn" onclick="navigateTo('page-mine')">‹</span>
+            <h2>Withdrawal Records</h2>
+        </div>
+        <div class="content-scroll"><div id="withdrawRecordsList"><div class="empty-device-msg">No withdrawal records</div></div></div>
+    </section>
+
+    <!-- 16. ABOUT US -->
+    <section id="page-about-us" class="page">
+        <div class="header-bar">
+            <span class="back-btn" onclick="navigateTo('page-mine')">‹</span>
+            <h2>About Us</h2>
+        </div>
+        <div class="content-scroll">
+            <div class="page-banner"><img src="https://images.unsplash.com/photo-1587831990711-23ca6441447b?w=700&auto=format&fit=crop&q=80" alt="About"></div>
+            <div class="team-policy-text">
+                <h3 style="color:#00d2ff;margin-bottom:8px;">LENOVE PC CENTER</h3>
+                <p>LENOVE PC CENTER is a trusted, next-generation high-performance computing hardware leasing and digital investment platform.</p>
+                <p>We provide stable daily earnings with transparent risk management and high liquidity for members worldwide.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 17. PLATFORM RULES -->
+    <section id="page-platform-rules" class="page">
+        <div class="header-bar">
+            <span class="back-btn" onclick="navigateTo('page-mine')">‹</span>
+            <h2>Platform Rules</h2>
+        </div>
+        <div class="content-scroll">
+            <div class="team-policy-text">
+                <h3 style="color:#00d2ff; margin-bottom:12px;">Rules & Guidelines</h3>
+                <p>1. <strong>Registration Bonus:</strong> New users receive 250 ETB instantly on sign up.</p>
+                <p>2. <strong>Minimum Deposit:</strong> 600 ETB.</p>
+                <p>3. <strong>Minimum Withdrawal:</strong> 250 ETB.</p>
+                <p>4. <strong>Withdraw Fee:</strong> 16% fee on withdrawals.</p>
+                <p>5. <strong>Withdraw Time:</strong> 10:00 AM – 6:00 PM everyday.</p>
+                <p>6. <strong>Referral Bonus:</strong> 22% (Level 1), 2% (Level 2), 1% (Level 3).</p>
+                <p>7. <strong>Active Status:</strong> User becomes active after purchasing a product.</p>
+                <p>8. <strong>Daily Earnings:</strong> Credited every 24 hours after purchase.</p>
+            </div>
+        </div>
+    </section>
+    
+    <!-- 18. CUSTOMER SERVICE -->
+    <section id="page-customer-service" class="page">
+        <div class="header-bar">
+            <span class="back-btn" onclick="navigateTo('page-mine')">‹</span>
+            <h2>Customer Service</h2>
+        </div>
+        <div class="content-scroll text-center" style="padding-top:20px;">
+            <div style="font-size:54px;margin-bottom:10px;">🎧</div>
+            <h3 style="color:#00d2ff;">24/7 Customer Support</h3>
+            <p style="color:#888;font-size:12px;margin-top:4px;">We are here for you anytime.</p>
+            <div style="display:flex;flex-direction:column;gap:12px;margin-top:30px;">
+                <button class="action-pill-cyan" style="width:100%;padding:14px;" onclick="window.open('https://t.me/')">Telegram Support Rep</button>
+                <button class="action-pill-cyan" style="width:100%;padding:14px;" onclick="window.open('https://t.me/')">Official Telegram Channel</button>
+                <button class="action-pill-cyan" style="width:100%;padding:14px;" onclick="window.open('https://t.me/')">Official Telegram Group</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- CUSTOM POPUP -->
+    <div id="customPopup" class="popup-overlay">
+        <div class="popup-box">
+            <div class="popup-icon" id="popupIcon">📢</div>
+            <div class="popup-title" id="popupTitle">Notification</div>
+            <div class="popup-message" id="popupMessage">Message goes here</div>
+            <div class="popup-actions" id="popupActions">
+                <button class="btn-primary" onclick="closePopup()">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast">
+        <div class="toast-content">
+            <span class="toast-icon" id="toastIcon">✅</span>
+            <span class="toast-message" id="toastMessage">Notification</span>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

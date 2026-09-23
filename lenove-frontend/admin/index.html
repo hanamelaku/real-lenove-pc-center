@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LENOVE PC CENTER - Admin</title>
+    <link rel="stylesheet" href="admin.css">
+    <style>
+        /* Additional clean styles */
+        .admin-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .admin-stat-card {
+            background: #101c2d;
+            border: 1px solid #1c2b42;
+            border-radius: 8px;
+            padding: 16px 20px;
+        }
+        .admin-stat-card h3 {
+            color: #888;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+        .admin-stat-card .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #00d2ff;
+        }
+        .admin-stat-card .stat-number.gold { color: #f7b731; }
+        .admin-stat-card .stat-number.red { color: #ff4757; }
+        .admin-stat-card .stat-number.green { color: #2ed573; }
+
+        .admin-table-wrap {
+            background: #101c2d;
+            border: 1px solid #1c2b42;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        .table-scroll {
+            overflow-x: auto;
+            padding: 0 16px 16px;
+        }
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            min-width: 600px;
+        }
+        .admin-table th {
+            text-align: left;
+            padding: 10px 8px;
+            border-bottom: 1px solid #1c2b42;
+            color: #888;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+        .admin-table td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #0b121e;
+            color: #ddd;
+        }
+        .admin-table tr:hover td {
+            background: #1c2b42;
+        }
+
+        .status-badge {
+            padding: 3px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .status-badge.pending { background: #f7b731; color: #000; }
+        .status-badge.approved { background: #2ed573; color: #000; }
+        .status-badge.rejected { background: #ff4757; color: #fff; }
+        .status-badge.completed { background: #00d2ff; color: #000; }
+
+        .admin-btn-approve {
+            padding: 4px 14px;
+            border: none;
+            border-radius: 4px;
+            background: #2ed573;
+            color: #000;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 4px;
+        }
+        .admin-btn-reject {
+            padding: 4px 14px;
+            border: none;
+            border-radius: 4px;
+            background: #ff4757;
+            color: #fff;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .admin-btn-view {
+            padding: 4px 14px;
+            border: none;
+            border-radius: 4px;
+            background: #00d2ff;
+            color: #000;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 30px 20px;
+            color: #888;
+        }
+        .empty-state .icon {
+            font-size: 40px;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .action-grid button {
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .action-grid .btn-refresh {
+            background: linear-gradient(90deg, #00d2ff, #0078ff);
+        }
+        .action-grid .btn-export {
+            background: linear-gradient(90deg, #f7b731, #eb9800);
+            color: #000;
+        }
+
+        .activity-list {
+            background: #101c2d;
+            border: 1px solid #1c2b42;
+            border-radius: 8px;
+            padding: 16px;
+        }
+        .activity-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #1c2b42;
+            color: #ddd;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .activity-item:last-child { border-bottom: none; }
+        .activity-item .time { color: #888; font-size: 12px; }
+
+        .investor-detail-card {
+            background: #101c2d;
+            border: 1px solid #1c2b42;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        .investor-detail-card .investor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #1c2b42;
+            padding-bottom: 8px;
+            margin-bottom: 8px;
+        }
+        .investor-detail-card .investor-phone {
+            color: #f7b731;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .investor-detail-card .investor-status {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+        .investor-detail-card .investor-status.active { background: #00d2ff; color: #000; }
+        .investor-detail-card .investor-status.inactive { background: #ff4757; color: #fff; }
+        .investor-detail-card .investor-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin: 8px 0;
+        }
+        .investor-detail-card .investor-info-item {
+            background: #0b121e;
+            padding: 8px 12px;
+            border-radius: 4px;
+        }
+        .investor-detail-card .investor-info-item label {
+            color: #888;
+            font-size: 11px;
+            display: block;
+        }
+        .investor-detail-card .investor-info-item value {
+            color: #00d2ff;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .investor-detail-card .investor-products {
+            margin-top: 8px;
+            background: #0b121e;
+            padding: 8px 12px;
+            border-radius: 4px;
+        }
+        .investor-detail-card .investor-products .product-tag {
+            display: inline-block;
+            background: #1c2b42;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin: 2px 4px 2px 0;
+            color: #ddd;
+        }
+        .investor-detail-card .investor-products .product-tag .earnings {
+            color: #2ed573;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .page-header h2 {
+            color: #f7b731;
+            font-size: 20px;
+            margin: 0;
+        }
+        .page-header button {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 6px;
+            background: linear-gradient(90deg, #00d2ff, #0078ff);
+            color: #fff;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+
+        #page-gift-product select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #1c2b42;
+            border-radius: 4px;
+            background: #0b121e;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #101c2d;
+            border-top: 1px solid #1c2b42;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 6px 4px;
+            z-index: 1000;
+            overflow-x: auto;
+            gap: 2px;
+            height: 60px;
+        }
+        .bottom-nav-bar .nav-item {
+            flex: 0 0 auto;
+            background: none;
+            border: none;
+            color: #666;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 8px;
+            min-width: 45px;
+        }
+        .bottom-nav-bar .nav-item .icon {
+            font-size: 16px;
+            margin-bottom: 1px;
+        }
+        .bottom-nav-bar .nav-item span {
+            font-size: 8px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        .bottom-nav-bar .nav-item.active {
+            color: #00d2ff;
+        }
+        .bottom-nav-bar .nav-item.active::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 14px;
+            height: 2px;
+            background: #00d2ff;
+            border-radius: 0 0 4px 4px;
+        }
+        .bottom-nav-bar .nav-item:hover {
+            color: #00d2ff;
+            background: rgba(0, 210, 255, 0.05);
+        }
+        .bottom-nav-bar .logout-item:hover {
+            color: #ff6b81 !important;
+            background: rgba(255, 71, 87, 0.1);
+        }
+
+        .main-content {
+            padding: 16px 20px;
+            padding-bottom: 80px;
+        }
+
+        /* Hide unnecessary elements */
+        .sidebar, .sidebar-overlay, .mobile-header {
+            display: none !important;
+        }
+
+        .top-header {
+            display: flex !important;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            border-bottom: 1px solid #1c2b42;
+            margin-bottom: 16px;
+            background: #101c2d;
+            border-radius: 8px 8px 0 0;
+        }
+        .top-header h1 {
+            font-size: 20px;
+            color: #f7b731;
+            margin: 0;
+        }
+        .header-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 12px;
+            color: #888;
+        }
+        .header-info .logout-btn-mobile {
+            padding: 4px 12px;
+            border: none;
+            border-radius: 4px;
+            background: #ff4757;
+            color: #fff;
+            cursor: pointer;
+            font-size: 11px;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        .modal.show {
+            display: flex !important;
+        }
+        .modal-content {
+            background: #101c2d;
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid #1c2b42;
+            width: 100%;
+            max-width: 500px;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-content h2 {
+            color: #f7b731;
+            margin-bottom: 20px;
+        }
+        .modal-content .close {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            font-size: 28px;
+            cursor: pointer;
+            color: #888;
+        }
+        .modal-content .close:hover { color: #fff; }
+        .modal-content .form-group {
+            margin-bottom: 16px;
+        }
+        .modal-content .form-group label {
+            display: block;
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+        .modal-content .form-group input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #1c2b42;
+            border-radius: 4px;
+            background: #0b121e;
+            color: #fff;
+            font-size: 14px;
+        }
+        .modal-content button[type="submit"] {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 4px;
+            background: linear-gradient(90deg, #00d2ff, #0078ff);
+            color: #fff;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #adminToast {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 9999;
+            max-width: 350px;
+            background: #101c2d;
+            border: 1px solid #1c2b42;
+            color: #fff;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            display: none;
+        }
+
+         /* Block/Unblock button styles */
+    .btn-block {
+        padding: 4px 10px;
+        border: none;
+        border-radius: 4px;
+        background: #ff4757;
+        color: #fff;
+        cursor: pointer;
+        font-size: 11px;
+        font-weight: bold;
+        transition: all 0.3s ease;
+    }
+    .btn-block:hover {
+        background: #ff6b81;
+        transform: scale(1.05);
+    }
+    .btn-unblock {
+        padding: 4px 10px;
+        border: none;
+        border-radius: 4px;
+        background: #2ed573;
+        color: #000;
+        cursor: pointer;
+        font-size: 11px;
+        font-weight: bold;
+        transition: all 0.3s ease;
+    }
+    .btn-unblock:hover {
+        background: #7bed9f;
+        transform: scale(1.05);
+    }
+    .investor-status.blocked {
+        background: #ff4757;
+        color: #fff;
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: bold;
+    }
+    .investor-card-blocked {
+        opacity: 0.6;
+        border-color: #ff4757;
+    }
+
+        @media (max-width: 768px) {
+            .admin-stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+            .admin-stat-card .stat-number {
+                font-size: 22px;
+            }
+            .action-grid {
+                grid-template-columns: 1fr;
+            }
+            .top-header {
+                flex-direction: column;
+                gap: 8px;
+                text-align: center;
+            }
+            .bottom-nav-bar .nav-item {
+                min-width: 35px;
+                padding: 3px 4px;
+            }
+            .bottom-nav-bar .nav-item .icon {
+                font-size: 14px;
+            }
+            .bottom-nav-bar .nav-item span {
+                font-size: 7px;
+            }
+            .investor-detail-card .investor-info-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .admin-stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+            .admin-stat-card {
+                padding: 12px;
+            }
+            .admin-stat-card .stat-number {
+                font-size: 18px;
+            }
+            .admin-table {
+                font-size: 11px;
+                min-width: 400px;
+            }
+            .admin-table th, .admin-table td {
+                padding: 6px 4px;
+                font-size: 10px;
+            }
+            .bottom-nav-bar {
+                height: 50px;
+                padding: 2px;
+            }
+            .bottom-nav-bar .nav-item {
+                min-width: 30px;
+                padding: 2px 3px;
+            }
+            .bottom-nav-bar .nav-item .icon {
+                font-size: 12px;
+            }
+            .bottom-nav-bar .nav-item span {
+                font-size: 6px;
+            }
+            .main-content {
+                padding: 10px 12px;
+                padding-bottom: 65px;
+            }
+        }
+
+        
+    </style>
+</head>
+<body>
+
+    <!-- ===== LOGIN PAGE ===== -->
+    <div id="loginPage">
+        <div class="login-container">
+            <div class="login-box">
+                <span class="login-logo">🔐</span>
+                <h1>Admin Login</h1>
+                <p class="login-subtitle">LENOVE PC CENTER Dashboard</p>
+                <form id="loginForm">
+                    <div class="login-input-group">
+                        <label>👤 Username</label>
+                        <input type="text" id="username" placeholder="Enter your username" required autofocus>
+                    </div>
+                    <div class="login-input-group">
+                        <label>🔑 Password</label>
+                        <input type="password" id="password" placeholder="Enter your password" required>
+                    </div>
+                    <button type="submit" class="login-btn">🔓 Sign In</button>
+                    <div id="loginError" class="login-error"></div>
+                </form>
+                <div class="login-footer">Secure Admin Access • LENOVE PC CENTER</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== DASHBOARD ===== -->
+    <div id="dashboardPage">
+
+        <!-- Top Header -->
+        <div class="top-header">
+            <h1 id="pageTitle">📈 Dashboard</h1>
+            <div class="header-info">
+                <span>👤 Admin</span>
+                <span id="currentTime"></span>
+                <button class="logout-btn-mobile" id="logoutBtnMobile">🚪 Logout</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="mainContent">
+
+            <!-- ===== DASHBOARD ===== -->
+            <div id="page-dashboard" class="page-content active">
+                <div class="admin-stats-grid">
+                    <div class="admin-stat-card">
+                        <h3>Total Investors</h3>
+                        <div class="stat-number" id="totalUsers">0</div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <h3>📈 Total Income</h3>
+                        <div class="stat-number gold" id="totalRevenue">ETB 0</div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <h3>📉 Total Expense</h3>
+                        <div class="stat-number red" id="totalExpense">ETB 0</div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <h3>💎 Remainder</h3>
+                        <div class="stat-number" id="remainder">ETB 0</div>
+                    </div>
+                </div>
+                <div class="admin-stats-grid" style="grid-template-columns: repeat(2, 1fr);">
+                    <div class="admin-stat-card">
+                        <h3>⏳ Pending Recharges</h3>
+                        <div class="stat-number" id="pendingRecharges">0</div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <h3>⏳ Pending Withdrawals</h3>
+                        <div class="stat-number red" id="pendingWithdrawals">0</div>
+                    </div>
+                </div>
+                <div class="action-grid">
+                    <button class="btn-refresh" onclick="loadAllData()">🔄 Refresh All</button>
+                    <button class="btn-export" onclick="exportAllData()">📊 Export Data</button>
+                </div>
+                <div style="margin-top:20px;">
+                    <h3 style="color:#f7b731; margin-bottom:12px;">📋 Recent Activity</h3>
+                    <div class="activity-list" id="recentActivity">
+                        <div class="activity-item">No activity yet</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== INVESTORS ===== -->
+            <div id="page-investors" class="page-content">
+                <div class="page-header">
+                    <h2>👥 All Investors</h2>
+                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                        <div style="display:flex; align-items:center; gap:6px; background:#0b121e; border:1px solid #1c2b42; border-radius:6px; padding:2px 10px;">
+                            <span style="color:#888;">🔍</span>
+                            <input type="text" id="investorSearchInput" placeholder="Search phone..." oninput="searchInvestors()" style="background:transparent; border:none; color:#fff; padding:6px 2px; outline:none; width:140px; font-size:13px;">
+                            <button onclick="document.getElementById('investorSearchInput').value=''; searchInvestors();" style="background:none; border:none; color:#888; cursor:pointer;">✕</button>
+                        </div>
+                        <button onclick="loadInvestors()">🔄 Refresh</button>
+                    </div>
+                </div>
+                <div id="investorList">
+                    <div class="investor-detail-card"><div style="text-align:center; padding:20px; color:#888;">Loading investors...</div></div>
+                </div>
+            </div>
+
+            <!-- Investors will be rendered by JavaScript with delete button -->
+<div id="investorList"></div>
+            <!-- ===== RECHARGES ===== -->
+            <div id="page-recharges" class="page-content">
+                <div class="page-header">
+                    <h2>💰 Recharge Requests</h2>
+                    <button onclick="loadRecharges()">🔄 Refresh</button>
+                </div>
+                <div class="admin-table-wrap">
+                    <div class="table-scroll">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Amount</th>
+                                    <th>Payment ID</th>
+                                    <th>FT Number</th>
+                                    <th>Receipt</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rechargesTableBody">
+                                <tr><td colspan="8" class="empty-state"><span class="icon">📭</span>No recharge requests</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== WITHDRAWALS ===== -->
+            <div id="page-withdrawals" class="page-content">
+                <div class="page-header">
+                    <h2>🏦 Withdrawal Requests</h2>
+                    <button onclick="loadWithdrawals()">🔄 Refresh</button>
+                </div>
+                <div class="admin-table-wrap">
+                    <div class="table-scroll">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Requested</th>
+                                    <th>Fee (16%)</th>
+                                    <th>Net Amount</th>
+                                    <th>Bank</th>
+                                    <th>Account</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="withdrawalsTableBody">
+                                <tr><td colspan="9" class="empty-state"><span class="icon">📭</span>No withdrawal requests</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== TRANSACTIONS ===== -->
+            <div id="page-transactions" class="page-content">
+                <div class="page-header">
+                    <h2>💳 All Transactions</h2>
+                    <select id="transactionFilter" onchange="loadTransactions()" style="padding:8px 12px; border:1px solid #1c2b42; border-radius:6px; background:#0b121e; color:#fff;">
+                        <option value="all">All</option>
+                        <option value="recharge">Recharges</option>
+                        <option value="withdrawal">Withdrawals</option>
+                        <option value="purchase">Purchases</option>
+                        <option value="gift">Gifts</option>
+                        <option value="commission">Commissions</option>
+                    </select>
+                </div>
+                <div class="admin-table-wrap">
+                    <div class="table-scroll">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionsTableBody">
+                                <tr><td colspan="5" class="empty-state"><span class="icon">📭</span>No transactions</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== PRODUCTS ===== -->
+            <div id="page-products" class="page-content">
+                <div class="page-header">
+                    <h2>🛍️ Products</h2>
+                    <button onclick="showAddProduct()">➕ Add Product</button>
+                </div>
+                <div class="admin-table-wrap">
+                    <div class="table-scroll">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Price</th>
+                                    <th>Daily</th>
+                                    <th>Total</th>
+                                    <th>Investors</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsTableBody">
+                                <tr><td colspan="7" class="empty-state"><span class="icon">📭</span>No products</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== GIFT PRODUCT ===== -->
+            <div id="page-gift-product" class="page-content">
+                <div class="page-header">
+                    <h2>🎁 Gift to User</h2>
+                </div>
+                <div class="admin-table-wrap">
+                    <div style="padding:20px;">
+                        <form id="giftForm" style="display:flex; flex-direction:column; gap:14px;">
+                            <div class="form-group">
+                                <label>👤 User Phone</label>
+                                <input type="text" id="giftUserPhone" placeholder="e.g. 912345678" required>
+                                <small style="color:#888; font-size:11px;">Without +251</small>
+                            </div>
+                            <div class="form-group">
+                                <label>🎁 Gift Type</label>
+<select id="giftType" onchange="handleGiftTypeChange()" style="width:100%; padding:10px 14px; border:1px solid #1c2b42; border-radius:4px; background:#0b121e; color:#fff;">                                    <option value="product">🎁 Product Gift</option>
+                                    <option value="cash">💰 Cash Gift</option>
+                                </select>
+                            </div>
+                            <div class="form-group" id="giftProductGroup">
+                                <label>Select Product</label>
+                                <select id="giftProductSelect">
+                                    <option value="">-- Select --</option>
+                                </select>
+                            </div>
+                            <div class="form-group" id="giftCashGroup" style="display:none;">
+                                <label>💰 Cash Amount (ETB)</label>
+                                <input type="number" id="giftCashAmount" placeholder="e.g. 500" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label>📝 Reason</label>
+                                <input type="text" id="giftReason" placeholder="Admin Gift">
+                            </div>
+                            <button type="submit" style="padding:14px; border:none; border-radius:6px; background:linear-gradient(90deg,#f7b731,#eb9800); color:#000; font-weight:bold; font-size:16px; cursor:pointer;">🎁 Give Gift</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="admin-table-wrap" style="margin-top:20px;">
+                    <div class="table-header" style="padding:10px 16px; border-bottom:1px solid #1c2b42; display:flex; justify-content:space-between;">
+                        <h3 style="color:#f7b731; font-size:14px; margin:0;">📋 Gift History</h3>
+                        <span class="badge-count" id="giftCount">0</span>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Type</th>
+                                    <th>Product / Amount</th>
+                                    <th>Reason</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="giftHistoryTableBody">
+                                <tr><td colspan="6" class="empty-state"><span class="icon">📭</span>No gifts</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== INVESTOR DETAIL ===== -->
+            <div id="page-investor-detail" class="page-content">
+                <div class="page-header">
+                    <button onclick="navigateToPage('investors')" style="padding:6px 14px; border:none; border-radius:6px; background:#1c2b42; color:#fff; cursor:pointer; font-size:13px;">← Back</button>
+                    <h2 id="investorDetailTitle" style="font-size:18px;">👤 Investor Details</h2>
+                    <div style="width:60px;"></div>
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px;">
+                    <div style="background:#101c2d; border:1px solid #1c2b42; border-radius:8px; padding:12px; text-align:center;">
+                        <div style="color:#888; font-size:10px;">📱 Phone</div>
+                        <div style="color:#f7b731; font-size:16px; font-weight:bold;" id="detailPhone">-</div>
+                    </div>
+                    <div style="background:#101c2d; border:1px solid #1c2b42; border-radius:8px; padding:12px; text-align:center;">
+                        <div style="color:#888; font-size:10px;">💰 Balance</div>
+                        <div style="color:#00d2ff; font-size:16px; font-weight:bold;" id="detailBalance">-</div>
+                    </div>
+                    <div style="background:#101c2d; border:1px solid #1c2b42; border-radius:8px; padding:12px; text-align:center;">
+                        <div style="color:#888; font-size:10px;">📊 Status</div>
+                        <div style="font-size:14px; font-weight:bold;" id="detailStatus">-</div>
+                    </div>
+                    <div style="background:#101c2d; border:1px solid #1c2b42; border-radius:8px; padding:12px; text-align:center;">
+                        <div style="color:#888; font-size:10px;">🛍️ Products</div>
+                        <div style="color:#f7b731; font-size:16px; font-weight:bold;" id="detailProducts">0</div>
+                    </div>
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px;">
+                    <div style="background:#101c2d; border:1px solid #1c2b42; border-radius:8px; padding:12px; text-align:center;">
+                        <div style="color:#888; font-size:10px;">📅 Registered</div>
+                        <div style="color:#ddd; font-size:13px;" id="detailRegistered">-</div>
+                    </div>
+                    <div style="background:#101c2d; border:1px solid #1c2b42; border-radius:8px; padding:12px; text-align:center;">
+                        <div style="color:#888; font-size:10px;">🔑 Referral</div>
+                        <div style="color:#00d2ff; font-size:13px; font-weight:bold;" id="detailReferralCode">-</div>
+                    </div>
+                    <div style="background:#101c2d; border:1px solid #1c2b42; border-radius:8px; padding:12px; text-align:center;">
+                        <div style="color:#888; font-size:10px;">👥 Team</div>
+                        <div style="color:#f7b731; font-size:16px; font-weight:bold;" id="detailTotalTeam">0</div>
+                    </div>
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:16px;">
+                    <button onclick="detailAction('recharge')" style="padding:8px; border:none; border-radius:6px; background:linear-gradient(90deg,#00d2ff,#0078ff); color:#fff; cursor:pointer; font-weight:bold; font-size:12px;">💰 Recharge</button>
+                    <button onclick="detailAction('withdraw')" style="padding:8px; border:none; border-radius:6px; background:linear-gradient(90deg,#f7b731,#eb9800); color:#000; cursor:pointer; font-weight:bold; font-size:12px;">🏦 Withdraw</button>
+                    <button onclick="detailAction('gift')" style="padding:8px; border:none; border-radius:6px; background:linear-gradient(90deg,#2ed573,#1a9c5a); color:#fff; cursor:pointer; font-weight:bold; font-size:12px;">🎁 Gift</button>
+                    <button onclick="detailAction('history')" style="padding:8px; border:none; border-radius:6px; background:#1c2b42; color:#fff; cursor:pointer; font-weight:bold; font-size:12px;">📊 History</button>
+                </div>
+                <div class="admin-table-wrap">
+                    <div class="table-header" style="padding:8px 14px; border-bottom:1px solid #1c2b42; display:flex; justify-content:space-between;">
+                        <h3 style="color:#f7b731; font-size:13px; margin:0;">👥 Team Members</h3>
+                        <span class="badge-count" id="detailTeamCount">0</span>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="admin-table">
+                            <thead><tr><th>User</th><th>Products</th><th>Invested</th><th>Commission</th><th>Status</th><th>Registered</th><th>Actions</th></tr></thead>
+                            <tbody id="detailTeamBody"><tr><td colspan="7" class="empty-state">No team members</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="admin-table-wrap">
+                    <div class="table-header" style="padding:8px 14px; border-bottom:1px solid #1c2b42; display:flex; justify-content:space-between;">
+                        <h3 style="color:#f7b731; font-size:13px; margin:0;">🛍️ Products Owned</h3>
+                        <span class="badge-count" id="detailProductsCount">0</span>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="admin-table">
+                            <thead><tr><th>Product</th><th>Price</th><th>Daily</th><th>Total</th><th>Type</th><th>Purchased</th></tr></thead>
+                            <tbody id="detailProductsBody"><tr><td colspan="6" class="empty-state">No products</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="admin-table-wrap">
+                    <div class="table-header" style="padding:8px 14px; border-bottom:1px solid #1c2b42; display:flex; justify-content:space-between;">
+                        <h3 style="color:#f7b731; font-size:13px; margin:0;">💳 Transactions</h3>
+                        <span class="badge-count" id="detailTxnCount">0</span>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="admin-table">
+                            <thead><tr><th>Type</th><th>Amount</th><th>Status</th><th>Description</th><th>Date</th></tr></thead>
+                            <tbody id="detailTxnBody"><tr><td colspan="5" class="empty-state">No transactions</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        
+
+        </div><!-- /main-content -->
+
+        <!-- ===== BOTTOM NAV ===== -->
+        <nav class="bottom-nav-bar" id="bottomNav">
+            <button class="nav-item active" data-page="dashboard" onclick="navigateToPage('dashboard')">
+                <span class="icon">📈</span><span>Home</span>
+            </button>
+            <button class="nav-item" data-page="investors" onclick="navigateToPage('investors')">
+                <span class="icon">👥</span><span>Investors</span>
+            </button>
+            <button class="nav-item" data-page="recharges" onclick="navigateToPage('recharges')">
+                <span class="icon">💰</span><span>Recharges</span>
+            </button>
+            <button class="nav-item" data-page="withdrawals" onclick="navigateToPage('withdrawals')">
+                <span class="icon">🏦</span><span>Withdrawals</span>
+            </button>
+            <button class="nav-item" data-page="transactions" onclick="navigateToPage('transactions')">
+                <span class="icon">💳</span><span>Txns</span>
+            </button>
+            <button class="nav-item" data-page="products" onclick="navigateToPage('products')">
+                <span class="icon">🛍️</span><span>Products</span>
+            </button>
+            <button class="nav-item" data-page="gift-product" onclick="navigateToPage('gift-product')">
+                <span class="icon">🎁</span><span>Gift</span>
+            </button>
+        
+        </nav>
+    </div>
+
+    <!-- ===== MODALS ===== -->
+    <div id="receiptModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('receiptModal')">&times;</span>
+            <h2>📷 Payment Receipt</h2>
+            <div id="receiptContent"><div style="text-align:center; padding:20px; color:#888;">Loading...</div></div>
+        </div>
+    </div>
+
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('productModal')">&times;</span>
+            <h2 id="productModalTitle">Add Product</h2>
+            <form id="productForm">
+                <input type="hidden" id="productId">
+                <div class="form-group">
+                    <label>Product Name</label>
+                    <input type="text" id="productName" required>
+                </div>
+                <div class="form-group">
+                    <label>Price (ETB)</label>
+                    <input type="number" id="productPrice" required>
+                </div>
+                <div class="form-group">
+                    <label>Daily Earnings (ETB)</label>
+                    <input type="number" id="productDaily" required>
+                </div>
+                <div class="form-group">
+                    <label>Total Earnings (ETB)</label>
+                    <input type="number" id="productTotal" required>
+                </div>
+                <button type="submit">Save Product</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- In the investor detail page, add this card -->
+<div style="display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px;">
+    <!-- ... existing cards ... -->
+    <div style="background:#101c2d; border:1px solid #1c2b42; border-radius:8px; padding:14px; text-align:center;">
+        <div style="color:#888; font-size:11px;">🎁 Registration Bonus</div>
+        <div style="color:#f7b731; font-size:14px; font-weight:bold; margin-top:4px;" id="detailBonusStatus">✅ Claimed</div>
+    </div>
+</div>
+
+    <div id="adminToast" style="display:none;"></div>
+
+    <script src="admin.js"></script>
+
+</body>
+</html>
