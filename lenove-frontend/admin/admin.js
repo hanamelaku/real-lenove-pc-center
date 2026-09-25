@@ -1,7 +1,14 @@
 // ================================================================
 // LENOVE PC CENTER - ADMIN DASHBOARD (API-BASED)
 // ================================================================
-const API_URL = window.location.origin + '/api';
+// ================================================================
+// LENOVE PC CENTER - ADMIN DASHBOARD (API-BASED)
+// ================================================================
+const API_URL =
+  window.location.hostname === 'localhost' ||
+  window.location.hostname === '127.0.0.1'
+    ? window.location.origin + '/api'
+    : 'https://real-lenove-pc-center.onrender.com/api';
 
 // ============================================
 // AUTH STATE
