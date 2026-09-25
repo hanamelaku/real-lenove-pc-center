@@ -2,7 +2,7 @@
 // LENOVE PC CENTER - FRONTEND SCRIPT (API-BASED)
 // ================================================================
 
-const API = window.location.origin + '/api';
+const API = 'https://real-lenove-pc-center.onrender.com/api';
 
 // ============================================================
 // STATE
@@ -23,7 +23,7 @@ let cachedProducts = [];
 // API HELPER
 // ============================================================
 async function api(endpoint, options = {}) {
-  const token = localStorage.getItem('token');
+  const token = sessionStorage.getItem('token');
 
   const res = await fetch(API + endpoint, {
     ...options,
@@ -153,7 +153,7 @@ async function handleLogin(event) {
     });
 
     if (data.success) {
-      localStorage.setItem('token', data.data.token);
+      sessionStorage.setItem('token', data.data.token);
       currentUser = {
         phone: data.data.user.phone,
         balance: data.data.user.balance,
@@ -186,7 +186,7 @@ async function handleLogin(event) {
 function handleLogout() {
   if (!confirm('Logout from your account?')) return;
 
-  localStorage.removeItem('token');
+  sessionStorage.removeItem('token');
   currentUser = { phone: '', balance: 0, isActive: false, referralCode: '' };
 
   showToast('Logged out', 'info');
@@ -197,7 +197,7 @@ function handleLogout() {
 // USER INFO
 // ============================================================
 async function refreshUserInfo() {
-  const token = localStorage.getItem('token');
+  const token = sessionStorage.getItem('token');
   if (!token) return;
 
   try {
@@ -293,7 +293,7 @@ function closeVipModal() {
 async function confirmPurchase() {
   if (!selectedProductToBuy) return showToast('No product selected', 'warning');
 
-  const token = localStorage.getItem('token');
+  const token = sessionStorage.getItem('token');
   if (!token) {
     showToast('Please login first', 'warning');
     closeVipModal();
@@ -583,7 +583,7 @@ async function submitPaymentProof() {
   formData.append('paymentId', currentPendingPayment.paymentId);
 
   try {
-    const token = localStorage.getItem('token');
+    const token = sessionStorage.getItem('token');
     const res = await fetch(API + '/recharges', {
       method: 'POST',
       headers: token ? { 'Authorization': 'Bearer ' + token } : {},
@@ -933,7 +933,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Auto-refresh user data every 30 seconds (to catch server-side earnings)
 setInterval(async () => {
-  const token = localStorage.getItem('token');
+  const token = sessionStorage.getItem('token');
   if (!token) return;
 
   const currentPage = document.querySelector('.page.active');
@@ -948,7 +948,7 @@ setInterval(async () => {
   if (pageId === 'page-my-product') loadMyProducts();
 }, 30000);
 
-  const token = localStorage.getItem('token');
+  const token = sessionStorage.getItem('token');
 
   if (token) {
     // Verify token is still valid
@@ -973,7 +973,7 @@ setInterval(async () => {
       }
     } catch (e) {
       console.warn('Token invalid, showing login');
-      localStorage.removeItem('token');
+      sessionStorage.removeItem('token');
     }
   }
 
