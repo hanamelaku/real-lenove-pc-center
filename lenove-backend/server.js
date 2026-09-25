@@ -67,6 +67,8 @@ app.use(
 
 const corsOrigin = process.env.CORS_ORIGIN || '*';
 
+console.log('CORS allowed origins:', corsOrigin);
+
 app.use(
   cors({
     origin: (origin, callback) => {
@@ -86,13 +88,16 @@ app.use(
         .map((item) => item.trim())
         .filter(Boolean);
 
-      if (allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
+     if (allowedOrigins.includes(origin)) {
+  return callback(null, true);
+}
 
-      return callback(
-        new Error('Not allowed by CORS')
-      );
+console.error('❌ CORS rejected origin:', origin);
+console.error('✅ Allowed origins:', allowedOrigins);
+
+return callback(
+  new Error('Not allowed by CORS')
+);
     },
     credentials: false
   })
