@@ -32,6 +32,12 @@ const adminRoutes = require('./routes/admin');
 const app = express();
 
 // ============================================================
+// TRUST PROXY (Required on Render / Vercel / Heroku)
+// Fixes express-rate-limit X-Forwarded-For warnings
+// ============================================================
+app.set('trust proxy', 1);
+
+// ============================================================
 // PATHS
 // ============================================================
 const FRONTEND_PATH = path.join(__dirname, '..', 'lenove-frontend');
@@ -42,67 +48,95 @@ if (!fs.existsSync(config.upload.path)) {
 }
 
 // ============================================================
-// SECURITY & MIDDLEWARE
+// SECURITY MIDDLEWARE
 // ============================================================
 app.use(
   helmet({
-    crossOriginResourcePolicy: {
-      policy: 'cross-origin'
-    },
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
     contentSecurityPolicy: false
   })
 );
 
 // ============================================================
-// CORS
+// CORS CONFIGURATION (FIXED)
 // ============================================================
-// Use CORS_ORIGIN from .env.
+// Set these in your Render Environment Variables:
 //
-// Development:
-// CORS_ORIGIN=*
+//   CORS_ORIGIN=https://real-lenove-pc-center.vercel.app,https://real-lenove-pc-center-3if5pc5o2-gw22.vercel.app
 //
-// Production:
-// CORS_ORIGIN=https://yourdomain.com,https://yourdomain.onrender.com
+// Optional (recommended for Vercel preview deployments):
+//   CORS_ALLOW_VERCEL=true
 // ============================================================
 
-const corsOrigin = process.env.CORS_ORIGIN || '*';
+const corsOrigin = (process.env.CORS_ORIGIN || '*').trim();
+const allowVercel = process.env.CORS_ALLOW_VERCEL === 'true';
 
-console.log('CORS allowed origins:', corsOrigin);
+console.log('🔒 CORS allowed origins:', corsOrigin);
+console.log('🔒 Allow Vercel previews:', allowVercel);
 
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      // Allow requests with no Origin header
-      // (mobile apps, Postman, server-to-server requests, etc.)
-      if (!origin) {
-        return callback(null, true);
-      }
+const allowedOrigins = corsOrigin
+  .split(',')
+  .map((item) => item.trim())
+  .filter(Boolean);
 
-      // Allow everything in development
-      if (corsOrigin === '*') {
-        return callback(null, true);
-      }
+const corsOptions = {
+  origin: (origin, callback) => {
+    // Allow requests with no Origin (Postman, mobile apps, server-to-server)
+    if (!origin) {
+      return callback(null, true);
+    }
 
-      const allowedOrigins = corsOrigin
-        .split(',')
-        .map((item) => item.trim())
-        .filter(Boolean);
+    // Allow everything if CORS_ORIGIN=*
+    if (corsOrigin === '*') {
+      return callback(null, true);
+    }
 
-     if (allowedOrigins.includes(origin)) {
-  return callback(null, true);
-}
+    // Exact match
+    if (allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
 
-console.error('❌ CORS rejected origin:', origin);
-console.error('✅ Allowed origins:', allowedOrigins);
+    // Allow any Vercel preview/deployment URL for this project
+    if (
+      allowVercel &&
+      /^https:\/\/real-lenove-pc-center[a-z0-9-]*\.vercel\.app$/i.test(origin)
+    ) {
+      return callback(null, true);
+    }
 
-return callback(
-  new Error('Not allowed by CORS')
-);
-    },
-    credentials: false
-  })
-);
+    // Allow localhost in development
+    if (
+      /^https?:\/\/localhost(:\d+)?$/i.test(origin) ||
+      /^https?:\/\/127\.0\.0\.1(:\d+)?$/i.test(origin)
+    ) {
+      return callback(null, true);
+    }
 
+    console.error('❌ CORS rejected origin:', origin);
+    console.error('✅ Allowed origins:', allowedOrigins);
+
+    return callback(new Error(`Not allowed by CORS: ${origin}`));
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: [
+    'Content-Type',
+    'Authorization',
+    'X-Requested-With',
+    'Accept',
+    'Origin'
+  ],
+  exposedHeaders: ['Content-Length', 'X-Request-Id'],
+  optionsSuccessStatus: 200 // Some browsers (IE11) choke on 204
+};
+
+// Apply CORS to ALL routes, including preflight
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
+
+// ============================================================
+// COMPRESSION
+// ============================================================
 app.use(compression());
 
 // Morgan logging only in development
@@ -113,7 +147,6 @@ if (config.env === 'development') {
 // ============================================================
 // RATE LIMITING
 // ============================================================
-
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 1000,
@@ -137,46 +170,20 @@ const authLimiter = rateLimit({
 });
 
 app.use('/api/', limiter);
-
-app.use(
-  '/api/auth/login',
-  authLimiter
-);
-
-app.use(
-  '/api/auth/register',
-  authLimiter
-);
+app.use('/api/auth/login', authLimiter);
+app.use('/api/auth/register', authLimiter);
 
 // ============================================================
 // BODY PARSING
 // ============================================================
-app.use(
-  express.json({
-    limit: '10mb'
-  })
-);
-
-app.use(
-  express.urlencoded({
-    extended: true,
-    limit: '10mb'
-  })
-);
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // ============================================================
 // STATIC FILES
 // ============================================================
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// Uploaded files
-app.use(
-  '/uploads',
-  express.static(
-    path.join(__dirname, 'uploads')
-  )
-);
-
-// Frontend
 app.use(
   express.static(FRONTEND_PATH, {
     setHeaders: (res, filePath) => {
@@ -218,55 +225,31 @@ app.get('/api/health', (req, res) => {
 // ============================================================
 // FRONTEND ROUTES
 // ============================================================
-
 app.get('/', (req, res) => {
-  res.sendFile(
-    path.join(
-      FRONTEND_PATH,
-      'index.html'
-    )
-  );
+  res.sendFile(path.join(FRONTEND_PATH, 'index.html'));
 });
 
 app.get('/login', (req, res) => {
-  res.sendFile(
-    path.join(
-      FRONTEND_PATH,
-      'index.html'
-    )
-  );
+  res.sendFile(path.join(FRONTEND_PATH, 'index.html'));
 });
 
 app.get('/register', (req, res) => {
-  res.sendFile(
-    path.join(
-      FRONTEND_PATH,
-      'index.html'
-    )
-  );
+  res.sendFile(path.join(FRONTEND_PATH, 'index.html'));
 });
 
 // ============================================================
 // ADMIN ROUTES
 // ============================================================
-
 app.get('/admin', (req, res) => {
   res.redirect('/admin/');
 });
 
 app.get('/admin/', (req, res) => {
-  res.sendFile(
-    path.join(
-      FRONTEND_PATH,
-      'admin',
-      'index.html'
-    )
-  );
+  res.sendFile(path.join(FRONTEND_PATH, 'admin', 'index.html'));
 });
 
 // ============================================================
 // 404 HANDLER
-// MUST BE AFTER ALL ROUTES
 // ============================================================
 app.use((req, res) => {
   res.status(404).json({
@@ -276,31 +259,21 @@ app.use((req, res) => {
 });
 
 // ============================================================
-// ERROR HANDLER
-// MUST BE LAST
+// ERROR HANDLER (must be last)
 // ============================================================
 app.use(errorHandler);
 
 // ============================================================
 // START SERVER
 // ============================================================
-
 const PORT = config.port || process.env.PORT || 5001;
 
 async function startServer() {
   try {
-    // --------------------------------------------------------
-    // 1. CONNECT TO MONGODB FIRST
-    // --------------------------------------------------------
     console.log('🔄 Connecting to MongoDB...');
-
     await connectDB();
-
     console.log('✅ MongoDB connection established');
 
-    // --------------------------------------------------------
-    // 2. START EXPRESS SERVER
-    // --------------------------------------------------------
     const server = app.listen(PORT, () => {
       console.log(`
 ╔══════════════════════════════════════════════╗
@@ -313,127 +286,59 @@ async function startServer() {
       `);
     });
 
-    // --------------------------------------------------------
-    // 3. START EARNINGS CRON AFTER DATABASE + SERVER
-    // --------------------------------------------------------
     try {
       startEarningsCron();
-
-      console.log(
-        '✅ Earnings cron started successfully'
-      );
-      console.log(
-        '⏱️ Earnings cron checks every 60 seconds'
-      );
+      console.log('✅ Earnings cron started successfully');
+      console.log('⏱️ Earnings cron checks every 60 seconds');
     } catch (cronError) {
-      console.error(
-        '❌ Failed to start earnings cron:',
-        cronError.message
-      );
-
-      // Close server if cron is required for the application
-      server.close(() => {
-        process.exit(1);
-      });
-
+      console.error('❌ Failed to start earnings cron:', cronError.message);
+      server.close(() => process.exit(1));
       return;
     }
 
-    // --------------------------------------------------------
-    // SERVER ERROR
-    // --------------------------------------------------------
     server.on('error', (error) => {
-      console.error(
-        '❌ Server error:',
-        error.message
-      );
-
+      console.error('❌ Server error:', error.message);
       process.exit(1);
     });
   } catch (error) {
-    // --------------------------------------------------------
-    // DATABASE / STARTUP ERROR
-    // --------------------------------------------------------
-    console.error(
-      '❌ Server startup failed:',
-      error.message
-    );
-
-    console.error(
-      '💡 Check your MongoDB Atlas Network Access and MONGODB_URI.'
-    );
-
+    console.error('❌ Server startup failed:', error.message);
+    console.error('💡 Check your MongoDB Atlas Network Access and MONGODB_URI.');
     process.exit(1);
   }
 }
 
-// Start application
 startServer();
 
 // ============================================================
 // GLOBAL ERROR HANDLING
 // ============================================================
+process.on('unhandledRejection', (err) => {
+  console.error('❌ Unhandled Rejection:', err.message);
+});
 
-process.on(
-  'unhandledRejection',
-  (err) => {
-    console.error(
-      '❌ Unhandled Rejection:',
-      err.message
-    );
-  }
-);
-
-process.on(
-  'uncaughtException',
-  (err) => {
-    console.error(
-      '❌ Uncaught Exception:',
-      err.message
-    );
-
-    process.exit(1);
-  }
-);
+process.on('uncaughtException', (err) => {
+  console.error('❌ Uncaught Exception:', err.message);
+  process.exit(1);
+});
 
 // ============================================================
 // GRACEFUL SHUTDOWN
 // ============================================================
-
 const shutdown = async (signal) => {
-  console.log(
-    `\n🛑 ${signal} received. Shutting down...`
-  );
-
+  console.log(`\n🛑 ${signal} received. Shutting down...`);
   try {
     const mongoose = require('mongoose');
-
     await mongoose.connection.close();
-
-    console.log(
-      '✅ MongoDB connection closed'
-    );
-
+    console.log('✅ MongoDB connection closed');
     process.exit(0);
   } catch (error) {
-    console.error(
-      '❌ Shutdown error:',
-      error.message
-    );
-
+    console.error('❌ Shutdown error:', error.message);
     process.exit(1);
   }
 };
 
-process.on(
-  'SIGTERM',
-  () => shutdown('SIGTERM')
-);
-
-process.on(
-  'SIGINT',
-  () => shutdown('SIGINT')
-);
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
 
 // ============================================================
 // EXPORT APP
