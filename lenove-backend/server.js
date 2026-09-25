@@ -81,22 +81,14 @@ const allowedOrigins = corsOrigin
 
 const corsOptions = {
   origin: (origin, callback) => {
-    // Allow requests with no Origin (Postman, mobile apps, server-to-server)
-    if (!origin) {
-      return callback(null, true);
-    }
+    if (!origin) return callback(null, true);
 
-    // Allow everything if CORS_ORIGIN=*
-    if (corsOrigin === '*') {
-      return callback(null, true);
-    }
+    if (corsOrigin === '*') return callback(null, true);
 
-    // Exact match
     if (allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
 
-    // Allow any Vercel preview/deployment URL for this project
     if (
       allowVercel &&
       /^https:\/\/real-lenove-pc-center[a-z0-9-]*\.vercel\.app$/i.test(origin)
@@ -104,7 +96,6 @@ const corsOptions = {
       return callback(null, true);
     }
 
-    // Allow localhost in development
     if (
       /^https?:\/\/localhost(:\d+)?$/i.test(origin) ||
       /^https?:\/\/127\.0\.0\.1(:\d+)?$/i.test(origin)
@@ -113,8 +104,6 @@ const corsOptions = {
     }
 
     console.error('❌ CORS rejected origin:', origin);
-    console.error('✅ Allowed origins:', allowedOrigins);
-
     return callback(new Error(`Not allowed by CORS: ${origin}`));
   },
   credentials: true,
@@ -124,10 +113,11 @@ const corsOptions = {
     'Authorization',
     'X-Requested-With',
     'Accept',
-    'Origin'
+    'Origin',
+    'x-admin-token'          // ✅ the fix
   ],
   exposedHeaders: ['Content-Length', 'X-Request-Id'],
-  optionsSuccessStatus: 200 // Some browsers (IE11) choke on 204
+  optionsSuccessStatus: 200
 };
 
 // Apply CORS to ALL routes, including preflight
