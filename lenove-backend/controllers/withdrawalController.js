@@ -12,14 +12,27 @@ exports.submitWithdrawal = async (req, res, next) => {
   try {
     const { amount } = req.body;
 
-    // Check withdrawal time (10:00 AM - 18:00 PM)
-    const hour = new Date().getHours();
-    if (hour < config.business.withdrawalStartHour || hour >= config.business.withdrawalEndHour) {
-      return res.status(400).json({
-        success: false,
-        message: 'Withdrawal is only allowed from 10:00 AM to 6:00 PM'
-      });
-    }
+  // Check withdrawal time (10:00 AM - 18:00 PM)
+// ============================================================
+// WITHDRAWAL TIME CHECK (Ethiopian Time - EAT / UTC+3)
+// Allowed: 4:00 AM – 12:00 PM Ethiopia time
+// ============================================================
+const now = new Date();
+// Compute Ethiopian hour: add 3 hours to UTC
+const utcHour = now.getUTCHours();
+const utcMinutes = now.getUTCMinutes();
+const ethiopiaHour = (utcHour + 3) % 24;
+const ethiopiaTime = ethiopiaHour + utcMinutes / 60;
+
+const startHour = config.business.withdrawalStartHour; // 4
+const endHour = config.business.withdrawalEndHour;      // 12
+
+if (ethiopiaTime < startHour || ethiopiaTime >= endHour) {
+  return res.status(400).json({
+    success: false,
+    message: `Withdrawal is only allowed from 4:00 AM to 12:00 PM (Ethiopia time). Current Ethiopia time: ${ethiopiaHour}:${String(utcMinutes).padStart(2, '0')}`
+  });
+}
 
     // Minimum amount check
     if (amount < config.business.minWithdrawal) {
