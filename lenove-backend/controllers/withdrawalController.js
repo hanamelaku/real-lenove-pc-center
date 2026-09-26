@@ -130,6 +130,16 @@ exports.bindBankAccount = async (req, res, next) => {
         message: 'All bank details are required'
       });
     }
+
+    exports.getBoundBank = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user._id);
+    res.json({
+      success: true,
+      data: user.bankAccount || null
+    });
+  } catch (error) { next(error); }
+};
     
     const user = await User.findById(req.user._id);
     user.bankAccount = {

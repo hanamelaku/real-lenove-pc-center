@@ -36,7 +36,6 @@ async function api(endpoint, options = {}) {
 
   // Special case for file uploads: pass FormData
   if (options.body instanceof FormData) {
-    // Don't set Content-Type; browser does it with boundary
     delete options.headers;
     return fetch(API + endpoint, {
       ...options,
@@ -77,6 +76,7 @@ function navigateTo(pageId) {
   if (pageId === 'page-payment-record') loadPaymentRecords();
   if (pageId === 'page-withdraw-record') loadWithdrawRecords();
   if (pageId === 'page-account-detail') loadAccountDetails();
+  if (pageId === 'page-withdrawal') loadBoundBank();
 }
 
 function goToLoginPage() {
@@ -109,20 +109,16 @@ async function handleRegister(event) {
     });
 
     if (data.success) {
-      // Clear register form
       document.getElementById('reg-phone').value = '';
       document.getElementById('reg-pass').value = '';
       document.getElementById('reg-repass').value = '';
       document.getElementById('reg-inv').value = 'LENOVE88';
 
-      // Prefill login form
       document.getElementById('login-phone').value = phone;
       document.getElementById('login-pass').value = '';
 
-      // Redirect immediately — no toast, no popup
       navigateTo('page-login');
 
-      // Focus password field after transition
       setTimeout(() => {
         const passField = document.getElementById('login-pass');
         if (passField) passField.focus();
@@ -210,12 +206,20 @@ async function refreshUserInfo() {
         referralCode: data.data.referralCode
       };
 
-      // Update UI
-      document.getElementById('mine-balance-display').textContent = 'ETB ' + currentUser.balance.toFixed(2);
-      document.getElementById('display-user-phone').textContent = '+251 ' + currentUser.phone;
-      document.getElementById('wd-balance-display').textContent = 'ETB ' + currentUser.balance.toFixed(2);
-      document.getElementById('acc-balance-display').textContent = 'ETB ' + currentUser.balance.toFixed(2);
-      document.getElementById('acc-status-display').textContent = currentUser.isActive ? '✅ Active' : '❌ Inactive';
+      const balanceEl = document.getElementById('mine-balance-display');
+      if (balanceEl) balanceEl.textContent = 'ETB ' + currentUser.balance.toFixed(2);
+
+      const phoneEl = document.getElementById('display-user-phone');
+      if (phoneEl) phoneEl.textContent = '+251 ' + currentUser.phone;
+
+      const wdBalEl = document.getElementById('wd-balance-display');
+      if (wdBalEl) wdBalEl.textContent = 'ETB ' + currentUser.balance.toFixed(2);
+
+      const accBalEl = document.getElementById('acc-balance-display');
+      if (accBalEl) accBalEl.textContent = 'ETB ' + currentUser.balance.toFixed(2);
+
+      const accStatusEl = document.getElementById('acc-status-display');
+      if (accStatusEl) accStatusEl.textContent = currentUser.isActive ? '✅ Active' : '❌ Inactive';
 
       const referralCodeEl = document.getElementById('userReferralCode');
       if (referralCodeEl) referralCodeEl.textContent = currentUser.referralCode || 'LENOVE88';
@@ -347,9 +351,12 @@ async function loadMyProducts() {
     const totalDaily = data.data.totalDaily || 0;
     const balance = data.data.balance || 0;
 
-    // Update metrics
-    document.getElementById('myDeviceCount').textContent = devices.length;
-    document.getElementById('myIncomeDisplay').textContent = 'ETB ' + totalDaily.toFixed(2);
+    const deviceEl = document.getElementById('myDeviceCount');
+    if (deviceEl) deviceEl.textContent = devices.length;
+
+    const incomeEl = document.getElementById('myIncomeDisplay');
+    if (incomeEl) incomeEl.textContent = 'ETB ' + totalDaily.toFixed(2);
+
     currentUser.balance = balance;
     refreshUserInfo();
 
@@ -361,38 +368,37 @@ async function loadMyProducts() {
       return;
     }
 
-  container.innerHTML = devices.map((d, idx) => `
-  <div class="investor-detail-card" style="margin-bottom:12px;">
-    <div class="investor-header">
-      <span style="color:#f7b731;font-weight:bold;font-size:16px;">${d.productName}</span>
-      <span style="color:#2ed573;font-size:12px;">✅ Active</span>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
-      <div style="background:#0b121e;padding:8px 12px;border-radius:4px;">
-        <label style="color:#888;font-size:11px;display:block;">Daily Income</label>
-        <strong style="color:#00d2ff;font-size:14px;">ETB ${d.dailyIncome}</strong>
+    container.innerHTML = devices.map((d, idx) => `
+      <div class="investor-detail-card" style="margin-bottom:12px;">
+        <div class="investor-header">
+          <span style="color:#f7b731;font-weight:bold;font-size:16px;">${d.productName}</span>
+          <span style="color:#2ed573;font-size:12px;">✅ Active</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+          <div style="background:#0b121e;padding:8px 12px;border-radius:4px;">
+            <label style="color:#888;font-size:11px;display:block;">Daily Income</label>
+            <strong style="color:#00d2ff;font-size:14px;">ETB ${d.dailyIncome}</strong>
+          </div>
+          <div style="background:#0b121e;padding:8px 12px;border-radius:4px;">
+            <label style="color:#888;font-size:11px;display:block;">Days Earned</label>
+            <strong style="color:#2ed573;font-size:14px;">${d.daysEarned}/${d.validityDays}</strong>
+          </div>
+        </div>
+        <div style="background:#0b121e;padding:10px 12px;border-radius:4px;margin-top:8px;">
+          <label style="color:#888;font-size:11px;display:block;margin-bottom:4px;">⏳ Next Earning In</label>
+          <div style="font-family:monospace;font-size:20px;font-weight:bold;color:#f7b731;" 
+               id="countdown_${idx}" data-target="${new Date(d.nextEarningAt).getTime()}">
+            00:00:00
+          </div>
+        </div>
+        <div style="background:#0b121e;padding:8px 12px;border-radius:4px;margin-top:8px;">
+          <label style="color:#888;font-size:11px;display:block;">Total Earned</label>
+          <strong style="color:#2ed573;font-size:14px;">ETB ${d.totalEarned.toFixed(2)}</strong>
+        </div>
       </div>
-      <div style="background:#0b121e;padding:8px 12px;border-radius:4px;">
-        <label style="color:#888;font-size:11px;display:block;">Days Earned</label>
-        <strong style="color:#2ed573;font-size:14px;">${d.daysEarned}/${d.validityDays}</strong>
-      </div>
-    </div>
-    <div style="background:#0b121e;padding:10px 12px;border-radius:4px;margin-top:8px;">
-      <label style="color:#888;font-size:11px;display:block;margin-bottom:4px;">⏳ Next Earning In</label>
-      <div style="font-family:monospace;font-size:20px;font-weight:bold;color:#f7b731;" 
-           id="countdown_${idx}" data-target="${new Date(d.nextEarningAt).getTime()}">
-        00:00:00
-      </div>
-    </div>
-    <div style="background:#0b121e;padding:8px 12px;border-radius:4px;margin-top:8px;">
-      <label style="color:#888;font-size:11px;display:block;">Total Earned</label>
-      <strong style="color:#2ed573;font-size:14px;">ETB ${d.totalEarned.toFixed(2)}</strong>
-    </div>
-  </div>
-`).join('');
+    `).join('');
 
-// Start countdown timers
-startCountdownTimers();
+    startCountdownTimers();
   } catch (err) {
     console.error('Failed to load my products:', err);
   }
@@ -401,7 +407,6 @@ startCountdownTimers();
 let countdownIntervalId = null;
 
 function startCountdownTimers() {
-  // Clear any previous timer
   if (countdownIntervalId) clearInterval(countdownIntervalId);
 
   countdownIntervalId = setInterval(() => {
@@ -427,11 +432,9 @@ function startCountdownTimers() {
       el.style.color = hours < 1 ? '#ff4757' : '#f7b731';
     });
 
-    // If any counter just hit zero, refresh after 5s to show the new earning
     const anyExpired = Array.from(document.querySelectorAll('[id^="countdown_"]'))
       .some(el => parseInt(el.dataset.target) - Date.now() <= 0);
     if (anyExpired && Math.random() < 0.1) {
-      // Refresh roughly every 10s while something is processing
       setTimeout(() => {
         loadMyProducts();
         refreshUserInfo();
@@ -666,7 +669,14 @@ async function handleSaveBank(event) {
 
     if (data.success) {
       showToast('Bank account bound', 'success');
-      document.getElementById('selected-bank-text').textContent = bank + ' (' + accountNumber.slice(-4) + ')';
+      
+      // Update the display
+      const bankTextEl = document.getElementById('selected-bank-text');
+      if (bankTextEl) {
+        bankTextEl.textContent = bank + ' (' + accountNumber.slice(-4) + ')';
+        bankTextEl.style.color = '#00d2ff';
+      }
+      
       document.getElementById('bank-name-input').value = '';
       document.getElementById('bank-acc-input').value = '';
       navigateTo('page-withdrawal');
@@ -675,6 +685,32 @@ async function handleSaveBank(event) {
     }
   } catch (err) {
     showToast('Error: ' + err.message, 'error');
+  }
+}
+
+async function loadBoundBank() {
+  try {
+    const data = await api('/withdrawals/bank');
+    const bankTextEl = document.getElementById('selected-bank-text');
+    if (!bankTextEl) return;
+
+    if (data.success && data.data) {
+      bankTextEl.textContent = data.data.bank + ' (' + data.data.accountNumber.slice(-4) + ')';
+      bankTextEl.style.color = '#00d2ff';
+
+      const bankSelect = document.getElementById('bank-select');
+      const bankNameInput = document.getElementById('bank-name-input');
+      const bankAccInput = document.getElementById('bank-acc-input');
+
+      if (bankSelect) bankSelect.value = data.data.bank;
+      if (bankNameInput) bankNameInput.value = data.data.accountName;
+      if (bankAccInput) bankAccInput.value = data.data.accountNumber;
+    } else {
+      bankTextEl.textContent = 'Click to bind / select bank account';
+      bankTextEl.style.color = '#222';
+    }
+  } catch (err) {
+    console.error('loadBoundBank error:', err);
   }
 }
 
@@ -737,7 +773,6 @@ async function loadWithdrawRecords() {
 
 async function loadAccountDetails() {
   try {
-    // Load summary
     const summary = await api('/transactions/summary');
     if (summary.success) {
       const d = summary.data;
@@ -751,10 +786,7 @@ async function loadAccountDetails() {
       if (prodEl) prodEl.textContent = d.productsOwned;
     }
 
-    // Load payment tab content
     await loadAccountPaymentTab();
-
-    // Load withdrawal tab content
     await loadAccountWithdrawTab();
 
   } catch (err) {
@@ -767,7 +799,6 @@ async function loadAccountPaymentTab() {
   if (!container) return;
 
   try {
-    // Get all transactions, filter for recharge + purchase + gift + bonus + earning
     const data = await api('/transactions?limit=100');
     if (!data.success) {
       container.innerHTML = '<div class="empty-device-msg">Failed to load</div>';
@@ -872,7 +903,6 @@ function switchDetailTab(tabId, btn) {
   if (target) target.classList.add('active');
   if (btn) btn.classList.add('active');
 
-  // Refresh content for the active tab
   if (tabId === 'acc-tab-payment') loadAccountPaymentTab();
   if (tabId === 'acc-tab-withdraw') loadAccountWithdrawTab();
 }
@@ -898,7 +928,6 @@ function closeWelcomeModal() {
 }
 
 function showPopup(options) {
-  // Disabled — popups removed per user request
   console.log('showPopup called (disabled):', options);
   return;
 }
@@ -925,33 +954,29 @@ function showToast(message, type = 'info') {
 document.addEventListener('DOMContentLoaded', async () => {
   console.log('🚀 LENOVE Frontend (API-based) loading...');
 
-  // Hide all pages initially
   document.querySelectorAll('.page').forEach(p => {
     p.classList.remove('active');
     p.style.display = 'none';
   });
 
-  // Auto-refresh user data every 30 seconds (to catch server-side earnings)
-setInterval(async () => {
-  const token = sessionStorage.getItem('token');
-  if (!token) return;
+  // Auto-refresh user data every 30 seconds
+  setInterval(async () => {
+    const token = sessionStorage.getItem('token');
+    if (!token) return;
 
-  const currentPage = document.querySelector('.page.active');
-  if (!currentPage) return;
+    const currentPage = document.querySelector('.page.active');
+    if (!currentPage) return;
 
-  const pageId = currentPage.id;
+    const pageId = currentPage.id;
 
-  // Always refresh user balance
-  refreshUserInfo();
+    refreshUserInfo();
 
-  // Refresh the page-specific data
-  if (pageId === 'page-my-product') loadMyProducts();
-}, 30000);
+    if (pageId === 'page-my-product') loadMyProducts();
+  }, 30000);
 
   const token = sessionStorage.getItem('token');
 
   if (token) {
-    // Verify token is still valid
     try {
       const data = await api('/auth/me');
       if (data.success) {
@@ -962,7 +987,6 @@ setInterval(async () => {
           referralCode: data.data.referralCode
         };
 
-        // Show product page
         document.getElementById('page-product').classList.add('active');
         document.getElementById('page-product').style.display = 'block';
 
@@ -977,7 +1001,6 @@ setInterval(async () => {
     }
   }
 
-  // No valid token → show register page
   document.getElementById('page-register').classList.add('active');
   document.getElementById('page-register').style.display = 'block';
 });
@@ -992,6 +1015,7 @@ Object.assign(window, {
   showProofOfPayment, handleReceiptPreview, submitPaymentProof,
   calculateWithdrawalNet, submitWithdrawal, handleSaveBank,
   loadPaymentRecords, loadWithdrawRecords, loadAccountDetails,
+  loadAccountPaymentTab, loadAccountWithdrawTab, loadBoundBank,
   switchDetailTab, copyText, openWelcomeModal, closeWelcomeModal,
   showPopup, closePopup, showToast, refreshUserInfo
 });
