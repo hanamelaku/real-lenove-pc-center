@@ -116,8 +116,6 @@ async function handleRegister(event) {
   const phone = document.getElementById('reg-phone').value.trim();
   const password = document.getElementById('reg-pass').value;
   const repass = document.getElementById('reg-repass').value;
-  
-  // ← Change this line: prefer URL referral, fall back to input field
   const urlReferral = getPendingReferral();
   const inputReferral = document.getElementById('reg-inv').value.trim();
   const inviteCode = urlReferral || inputReferral || 'LENOVE88';
@@ -126,6 +124,14 @@ async function handleRegister(event) {
   if (password !== repass) return showToast('Passwords do not match', 'error');
   if (password.length < 6) return showToast('Password must be at least 6 characters', 'error');
 
+  // ⭐ Show loading state
+  const submitBtn = event.target.querySelector('button[type="submit"]');
+  const originalText = submitBtn ? submitBtn.textContent : '';
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = '⏳ Creating account...';
+  }
+
   try {
     const data = await api('/auth/register', {
       method: 'POST',
@@ -133,8 +139,8 @@ async function handleRegister(event) {
     });
 
     if (data.success) {
-      clearPendingReferral();  // ← Clear after successful register
-      
+      clearPendingReferral();
+
       document.getElementById('reg-phone').value = '';
       document.getElementById('reg-pass').value = '';
       document.getElementById('reg-repass').value = '';
@@ -154,6 +160,12 @@ async function handleRegister(event) {
     }
   } catch (err) {
     showToast('Connection error: ' + err.message, 'error');
+  } finally {
+    // ⭐ Restore button
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalText;
+    }
   }
 }
 
@@ -167,6 +179,14 @@ async function handleLogin(event) {
   const password = document.getElementById('login-pass').value;
 
   if (!phone || !password) return showToast('Enter phone and password', 'error');
+
+  // ⭐ Show loading state
+  const submitBtn = event.target.querySelector('button[type="submit"]');
+  const originalText = submitBtn ? submitBtn.textContent : '';
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = '⏳ Logging in...';
+  }
 
   try {
     const data = await api('/auth/login', {
@@ -199,6 +219,12 @@ async function handleLogin(event) {
     }
   } catch (err) {
     showToast('Connection error: ' + err.message, 'error');
+  } finally {
+    // ⭐ Restore button
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalText;
+    }
   }
 }
 
