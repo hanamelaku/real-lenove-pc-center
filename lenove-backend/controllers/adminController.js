@@ -135,100 +135,100 @@ exports.getRechargeById = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
-exports.giftToUser = async (req, res, next) => {
-  try {
-    const UserProduct = require('../models/UserProduct');
-    const { phone, type, productId, amount, reason } = req.body;
-    const user = await User.findOne({ phone });
-    if (!user) return res.status(404).json({ success: false, message: 'User not found' });
+// exports.giftToUser = async (req, res, next) => {
+//   try {
+//     const UserProduct = require('../models/UserProduct');
+//     const { phone, type, productId, amount, reason } = req.body;
+//     const user = await User.findOne({ phone });
+//     if (!user) return res.status(404).json({ success: false, message: 'User not found' });
 
-    if (type === 'product') {
-      const product = await Product.findById(productId);
-      if (!product) return res.status(404).json({ success: false, message: 'Product not found' });
+//     if (type === 'product') {
+//       const product = await Product.findById(productId);
+//       if (!product) return res.status(404).json({ success: false, message: 'Product not found' });
 
-      const now = new Date();
-      const nextEarning = new Date(now); nextEarning.setHours(nextEarning.getHours() + 24);
-      const expiryDate = new Date(now); expiryDate.setDate(expiryDate.getDate() + product.validityDays);
+//       const now = new Date();
+//       const nextEarning = new Date(now); nextEarning.setHours(nextEarning.getHours() + 24);
+//       const expiryDate = new Date(now); expiryDate.setDate(expiryDate.getDate() + product.validityDays);
 
-      await UserProduct.create({
-        user: user._id, product: product._id, productName: product.name,
-        price: product.price, dailyIncome: product.dailyIncome,
-        totalIncome: product.totalIncome, validityDays: product.validityDays,
-        isGift: true, nextEarningAt: nextEarning, expiryDate, purchaseDate: now
-      });
+//       await UserProduct.create({
+//         user: user._id, product: product._id, productName: product.name,
+//         price: product.price, dailyIncome: product.dailyIncome,
+//         totalIncome: product.totalIncome, validityDays: product.validityDays,
+//         isGift: true, nextEarningAt: nextEarning, expiryDate, purchaseDate: now
+//       });
 
-      await Transaction.create({
-  user: user._id,
-  type: 'gift',
-  amount: product.price,
-  status: 'completed',
-  description: 'Gift: ' + product.name + ' (' + (reason || 'Admin Gift') + ')',
-  metadata: {
-    giftType: 'product',
-    productName: product.name,
-    productId: product._id,
-    reason: reason || 'Admin Gift'
-  }
-});
+//       await Transaction.create({
+//   user: user._id,
+//   type: 'gift',
+//   amount: product.price,
+//   status: 'completed',
+//   description: 'Gift: ' + product.name + ' (' + (reason || 'Admin Gift') + ')',
+//   metadata: {
+//     giftType: 'product',
+//     productName: product.name,
+//     productId: product._id,
+//     reason: reason || 'Admin Gift'
+//   }
+// });
 
-      return res.json({ success: true, message: 'Gifted ' + product.name });
-    } else {
-      const before = user.balance;
-      user.balance += amount;
-      await user.save();
+//       return res.json({ success: true, message: 'Gifted ' + product.name });
+//     } else {
+//       const before = user.balance;
+//       user.balance += amount;
+//       await user.save();
 
-      await Transaction.create({
-  user: user._id,
-  type: 'gift',
-  amount: cashAmount,
-  balanceBefore,
-  balanceAfter: user.balance,
-  status: 'completed',
-  description: reason || 'Admin cash gift',
-  metadata: {
-    giftType: 'cash',
-    reason: reason || 'Admin cash gift'
-  }
-});
+//       await Transaction.create({
+//   user: user._id,
+//   type: 'gift',
+//   amount: cashAmount,
+//   balanceBefore,
+//   balanceAfter: user.balance,
+//   status: 'completed',
+//   description: reason || 'Admin cash gift',
+//   metadata: {
+//     giftType: 'cash',
+//     reason: reason || 'Admin cash gift'
+//   }
+// });
 
-      return res.json({ success: true, message: 'Gifted ETB ' + amount });
-    }
-  } catch (error) { next(error); }
-};
+//       return res.json({ success: true, message: 'Gifted ETB ' + amount });
+//     }
+//   } catch (error) { next(error); }
+// };
 
-exports.getAllTransactions = async (req, res, next) => {
-  try {
-    const { type, limit = 1000 } = req.query;
-    const query = {};
-    if (type && type !== 'all') query.type = type;
+// exports.getAllTransactions = async (req, res, next) => {
+//   try {
+//     const { type, limit = 1000 } = req.query;
+//     const query = {};
+//     if (type && type !== 'all') query.type = type;
 
-    const transactions = await Transaction.find(query)
-      .populate('user', 'phone balance')
-      .sort({ createdAt: -1 })
-      .limit(parseInt(limit));
+//     const transactions = await Transaction.find(query)
+//       .populate('user', 'phone balance')
+//       .sort({ createdAt: -1 })
+//       .limit(parseInt(limit));
 
-    const total = await Transaction.countDocuments(query);
+//     const total = await Transaction.countDocuments(query);
 
-    res.json({
-      success: true,
-      data: {
-        transactions: transactions.map(t => ({
-          _id: t._id,
-          type: t.type,
-          amount: t.amount,
-          status: t.status,
-          description: t.description || '',
-          createdAt: t.createdAt,
-          phone: t.user ? t.user.phone : (t.phone || '-'),
-          balanceBefore: t.balanceBefore,
-          balanceAfter: t.balanceAfter
-        })),
-        total,
-        shown: transactions.length
-      }
-    });
-  } catch (error) { next(error); }
-};
+//     res.json({
+//       success: true,
+//       data: {
+//         transactions: transactions.map(t => ({
+//           _id: t._id,
+//           type: t.type,
+//           amount: t.amount,
+//           status: t.status,
+//           description: t.description || '',
+//           createdAt: t.createdAt,
+//           phone: t.user ? t.user.phone : (t.phone || '-'),
+//           balanceBefore: t.balanceBefore,
+//           balanceAfter: t.balanceAfter
+//         })),
+//         total,
+//         shown: transactions.length
+//       }
+//     });
+//   } catch (error) { next(error); }
+// };
 
 // @desc    Get all users
 // @route   GET /api/admin/users

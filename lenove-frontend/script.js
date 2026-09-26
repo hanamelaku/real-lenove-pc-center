@@ -5,6 +5,26 @@
 const API = 'https://real-lenove-pc-center.onrender.com/api';
 
 // ============================================================
+// READ REFERRAL CODE FROM URL
+// ============================================================
+function getReferralCodeFromURL() {
+  const params = new URLSearchParams(window.location.search);
+  const ref = params.get('ref');
+  if (!ref) return null;
+  
+  // Store it so it survives page navigation
+  sessionStorage.setItem('pending_referral', ref);
+  return ref;
+}
+
+function getPendingReferral() {
+  return sessionStorage.getItem('pending_referral') || null;
+}
+
+function clearPendingReferral() {
+  sessionStorage.removeItem('pending_referral');
+}
+// ============================================================
 // STATE
 // ============================================================
 let currentUser = {
@@ -96,7 +116,11 @@ async function handleRegister(event) {
   const phone = document.getElementById('reg-phone').value.trim();
   const password = document.getElementById('reg-pass').value;
   const repass = document.getElementById('reg-repass').value;
-  const inviteCode = document.getElementById('reg-inv').value.trim() || 'LENOVE88';
+  
+  // ← Change this line: prefer URL referral, fall back to input field
+  const urlReferral = getPendingReferral();
+  const inputReferral = document.getElementById('reg-inv').value.trim();
+  const inviteCode = urlReferral || inputReferral || 'LENOVE88';
 
   if (!phone || phone.length < 9) return showToast('Phone must be at least 9 digits', 'error');
   if (password !== repass) return showToast('Passwords do not match', 'error');
@@ -109,6 +133,8 @@ async function handleRegister(event) {
     });
 
     if (data.success) {
+      clearPendingReferral();  // ← Clear after successful register
+      
       document.getElementById('reg-phone').value = '';
       document.getElementById('reg-pass').value = '';
       document.getElementById('reg-repass').value = '';
@@ -954,6 +980,17 @@ function showToast(message, type = 'info') {
 document.addEventListener('DOMContentLoaded', async () => {
   console.log('🚀 LENOVE Frontend (API-based) loading...');
 
+
+// ← ADD THIS: Check URL for referral
+  const urlRef = getReferralCodeFromURL();
+  if (urlRef) {
+    const refInput = document.getElementById('reg-inv');
+    if (refInput) {
+      refInput.value = urlRef;
+      console.log('📌 Referral code from URL:', urlRef);
+    }
+  }
+  
   document.querySelectorAll('.page').forEach(p => {
     p.classList.remove('active');
     p.style.display = 'none';
