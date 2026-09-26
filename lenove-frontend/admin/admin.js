@@ -490,12 +490,12 @@ async function viewReceipt(rechargeId) {
         
         <div style="background:#0b121e;padding:12px;border-radius:6px;text-align:center;">
           <div style="color:#888;font-size:11px;margin-bottom:8px;">📷 Receipt Image</div>
-          ${receiptSrc 
-            ? `<img src="${receiptSrc}" 
-                    style="max-width:100%;max-height:400px;border-radius:6px;border:1px solid #1c2b42;" 
-                    onerror="this.parentElement.innerHTML='<p style=\\'color:#ff4757;\\'>❌ Failed to load image. URL: ${receiptSrc}</p>'" 
-                    alt="Payment Receipt">`
-            : '<p style="color:#ff4757;">❌ No receipt uploaded</p>'}
+        ${receiptSrc 
+  ? `<img src="${receiptSrc}" 
+          style="max-width:100%;max-height:400px;border-radius:6px;border:1px solid #1c2b42;" 
+          onerror="this.parentElement.innerHTML='<div style=\\'padding:16px;background:rgba(255,71,87,0.1);border-radius:6px;border:1px solid #ff4757;\\'><p style=\\'color:#ff4757;font-size:14px;margin:0 0 8px 0;\\'>⚠️ Receipt File Not Available</p><p style=\\'color:#888;font-size:12px;margin:0 0 8px 0;\\'>This receipt was uploaded before the storage upgrade. The file was lost during deployment.</p><p style=\\'color:#f7b731;font-size:12px;margin:0;\\'>💡 Ask user to resubmit the receipt.</p></div>'" 
+          alt="Payment Receipt">`
+  : '<div style="padding:16px;background:#0b121e;border-radius:6px;text-align:center;"><p style="color:#888;margin:0;">No receipt uploaded</p></div>'}
         </div>
       </div>
     `;
