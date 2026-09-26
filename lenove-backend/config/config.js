@@ -13,6 +13,11 @@ module.exports = {
     maxFileSize: parseInt(process.env.MAX_FILE_SIZE) || 5242880,
     path: process.env.UPLOAD_PATH || './uploads'
   },
+  cloudinary: {
+    cloudName: process.env.CLOUDINARY_CLOUD_NAME,
+    apiKey: process.env.CLOUDINARY_API_KEY,
+    apiSecret: process.env.CLOUDINARY_API_SECRET
+  },
   business: {
     minDeposit: parseFloat(process.env.MIN_DEPOSIT) || 600,
     minWithdrawal: parseFloat(process.env.MIN_WITHDRAWAL) || 250,

@@ -35,7 +35,7 @@ exports.submitRecharge = async (req, res, next) => {
       });
     }
     
-    const receiptUrl = `/uploads/${req.file.filename}`;
+const receiptUrl = req.file.path || req.file.secure_url || req.file.url;
     
     const recharge = await Recharge.create({
       user: req.user._id,
