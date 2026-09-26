@@ -282,11 +282,12 @@ async function loadInvestors() {
         ? '<button onclick="toggleBlock(\'' + u._id + '\')" style="padding:4px 10px; border:none; border-radius:4px; background:#2ed573; color:#000; cursor:pointer; font-size:11px; font-weight:bold;">🔓 Unblock</button>'
         : '<button onclick="toggleBlock(\'' + u._id + '\')" style="padding:4px 10px; border:none; border-radius:4px; background:#ff4757; color:#fff; cursor:pointer; font-size:11px; font-weight:bold;">🚫 Block</button>';
 
+        const deleteBtn = '<button onclick="deleteUser(\'' + u._id + '\', \'' + u.phone + '\')" style="padding:4px 10px; border:none; border-radius:4px; background:#8b0000; color:#fff; cursor:pointer; font-size:11px; font-weight:bold; margin-left:4px;">🗑️</button>';
+
       html += '<div class="investor-detail-card">';
       html += '<div class="investor-header">';
       html += '<span style="cursor:pointer; color:#00d2ff; text-decoration:underline; font-size:18px; font-weight:bold;" onclick="viewInvestorDetail(\'' + u._id + '\')">📱 +251 ' + u.phone + '</span>';
-      html += '<div style="display:flex; gap:6px;">' + statusDisplay + actionBtn + '</div>';
-      html += '</div>';
+      html += '<div style="display:flex; gap:6px;">' + statusDisplay + actionBtn + deleteBtn + '</div>';      html += '</div>';
       html += '<div class="investor-info-grid">';
       html += '<div class="investor-info-item"><label>💰 Balance</label><value>ETB ' + (u.balance || 0).toFixed(2) + '</value></div>';
       html += '<div class="investor-info-item"><label>📈 Invested</label><value>ETB ' + (u.totalInvested || 0).toFixed(2) + '</value></div>';
@@ -804,6 +805,35 @@ function exportAllData() {
   a.click();
 }
 
+
+async function deleteUser(userId, phone) {
+  // First confirmation
+  if (!confirm(`⚠️ DELETE user +251 ${phone}?\n\nThis will permanently remove:\n• User account\n• All products\n• All transactions\n• Recharges & withdrawals\n• Commissions\n\nThis CANNOT be undone.`)) {
+    return;
+  }
+
+  // Second confirmation — type DELETE
+  const confirmation = prompt(`Type DELETE (uppercase) to confirm:`);
+  if (confirmation !== 'DELETE') {
+    showToast('❌ Deletion cancelled', 'info');
+    return;
+  }
+
+  try {
+    const data = await api('/admin/users/' + userId, { method: 'DELETE' });
+
+    if (data.success) {
+      showToast('✅ ' + data.message, 'success');
+      loadInvestors();      // refresh list
+      loadDashboard();      // refresh stats
+    } else {
+      showToast(data.message || 'Delete failed', 'error');
+    }
+  } catch (err) {
+    showToast('Error: ' + err.message, 'error');
+  }
+}
+
 // ================================================================
 // AUTO-LOGIN
 // ================================================================
@@ -838,7 +868,8 @@ Object.assign(window, {
   loadWithdrawals, loadTransactions, loadProducts, searchInvestors,
   viewInvestorDetail, toggleBlock, viewReceipt, approveRecharge,
   rejectRecharge, approveWithdrawal, rejectWithdrawal, closeModal,
-  exportAllData, handleGiftTypeChange, loadDashboard
+  exportAllData, handleGiftTypeChange, loadDashboard,
+  deleteUser   // ← ADD THIS
 });
 
 

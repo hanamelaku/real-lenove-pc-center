@@ -19,7 +19,8 @@ const {
   getAllProducts,
   getRechargeById,
   giftToUser,getGiftHistory,
-  getAllTransactions
+  getAllTransactions,
+  deleteUser
 } = require('../controllers/adminController');
 const { protectAdmin } = require('../middleware/admin');
 
@@ -32,6 +33,8 @@ router.post('/login', adminLogin);
 // PROTECTED ROUTES (require admin token)
 // ============================================================
 router.use(protectAdmin);
+
+router.delete('/users/:id', deleteUser);
 
 // Dashboard
 router.get('/dashboard', getDashboard);

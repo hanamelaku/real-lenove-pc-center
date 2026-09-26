@@ -923,3 +923,47 @@ exports.getAllTransactions = async (req, res, next) => {
     });
   } catch (error) { next(error); }
 };
+
+// ============================================================
+// DELETE USER (and all their data)
+// ============================================================
+exports.deleteUser = async (req, res, next) => {
+  try {
+    const UserProduct = require('../models/UserProduct');
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ success: false, message: 'User not found' });
+
+    const phone = user.phone;
+
+    // Delete all related data
+    const [up, tx, rc, wd, cm] = await Promise.all([
+      UserProduct.deleteMany({ user: user._id }),
+      Transaction.deleteMany({ user: user._id }),
+      Recharge.deleteMany({ user: user._id }),
+      Withdrawal.deleteMany({ user: user._id }),
+      Commission.deleteMany({ earner: user._id })
+    ]);
+
+    // Remove referrer pointers from anyone who had this user as their referrer
+    await User.updateMany(
+      { referrer: user._id },
+      { $set: { referrer: null, invitedCode: 'LENOVE88' } }
+    );
+
+    // Delete the user
+    await User.findByIdAndDelete(user._id);
+
+    res.json({
+      success: true,
+      message: `User +251 ${phone} deleted`,
+      data: {
+        phone,
+        products: up.deletedCount,
+        transactions: tx.deletedCount,
+        recharges: rc.deletedCount,
+        withdrawals: wd.deletedCount,
+        commissions: cm.deletedCount
+      }
+    });
+  } catch (error) { next(error); }
+};
