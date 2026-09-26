@@ -489,8 +489,8 @@ async function loadTeamInfo() {
     document.getElementById('teamTotalUsers').textContent = totals.users;
     document.getElementById('teamTotalIncome').textContent = 'ETB ' + totals.income.toFixed(2);
 
-    document.getElementById('userReferralCode').textContent = data.data.referralCode || 'LENOVE88';
-    document.getElementById('userReferralLink').textContent = data.data.referralLink || '';
+   document.getElementById('userReferralCode').textContent = data.data.referralCode || 'LENOVE88';
+document.getElementById('userReferralLink').textContent = window.location.origin + '/?ref=' + (data.data.referralCode || '');
   } catch (err) {
     console.error('Failed to load team info:', err);
   }
@@ -990,7 +990,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       console.log('📌 Referral code from URL:', urlRef);
     }
   }
-  
+
   document.querySelectorAll('.page').forEach(p => {
     p.classList.remove('active');
     p.style.display = 'none';

@@ -43,8 +43,7 @@ exports.getTeamInfo = async (req, res, next) => {
       success: true,
       data: {
         referralCode: req.user.referralCode,
-        referralLink: `https://lenovepccenter.com/register?ref=${req.user.referralCode}`,
-        levels: {
+referralLink: 'https://real-lenove-pc-center.vercel.app/?ref=' + req.user.referralCode,        levels: {
           level1: {
             count: level1Users.length,
             income: level1Income,
