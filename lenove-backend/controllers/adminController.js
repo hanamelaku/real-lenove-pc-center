@@ -5,6 +5,7 @@ const Transaction = require('../models/Transaction');
 const UserProduct = require('../models/UserProduct');
 const GiftCode = require('../models/GiftCode');
 const Product = require('../models/Product');
+const Commission = require('../models/Commission');
 const jwt = require('jsonwebtoken');
 const config = require('../config/config');
 
