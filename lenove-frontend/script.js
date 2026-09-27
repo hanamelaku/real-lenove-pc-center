@@ -45,25 +45,37 @@ let cachedProducts = [];
 async function api(endpoint, options = {}) {
   const token = sessionStorage.getItem('token');
 
-  const res = await fetch(API + endpoint, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { 'Authorization': 'Bearer ' + token } : {}),
-      ...(options.headers || {})
-    }
-  });
+  // ⭐ Show "server waking up" if request takes > 3 seconds
+  const wakeupTimer = setTimeout(() => {
+    showToast('⏳ Server is starting up. Please wait...', 'info');
+  }, 3000);
 
-  // Special case for file uploads: pass FormData
-  if (options.body instanceof FormData) {
-    delete options.headers;
-    return fetch(API + endpoint, {
+  try {
+    const res = await fetch(API + endpoint, {
       ...options,
-      headers: token ? { 'Authorization': 'Bearer ' + token } : {}
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { 'Authorization': 'Bearer ' + token } : {}),
+        ...(options.headers || {})
+      }
     });
-  }
 
-  return res.json();
+    clearTimeout(wakeupTimer);
+
+    // Handle FormData
+    if (options.body instanceof FormData) {
+      delete options.headers;
+      return fetch(API + endpoint, {
+        ...options,
+        headers: token ? { 'Authorization': 'Bearer ' + token } : {}
+      });
+    }
+
+    return res.json();
+  } catch (err) {
+    clearTimeout(wakeupTimer);
+    throw err;
+  }
 }
 
 // ============================================================
